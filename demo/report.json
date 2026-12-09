@@ -1,0 +1,116 @@
+{
+  "chromium": "133.0.6943.0",
+  "total": 150,
+  "failures": [
+    {
+      "id": "320-button-01",
+      "text": "जाँचें",
+      "feature": "chandrabindu and e matra",
+      "changed_pixels": 172,
+      "bounds": [
+        22,
+        20,
+        62,
+        30
+      ],
+      "before": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      },
+      "after": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      }
+    },
+    {
+      "id": "320-label-16",
+      "text": "ऊँचाई दर्ज करें",
+      "feature": "independent vowel and nasalization",
+      "changed_pixels": 1405,
+      "bounds": [
+        22,
+        20,
+        144,
+        45
+      ],
+      "before": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      },
+      "after": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Diagnostic, sans-serif"
+      }
+    },
+    {
+      "id": "320-heading-24",
+      "text": "कृपया अपना पंजीकरण क्रमांक दर्ज करें",
+      "feature": "long responsive label",
+      "changed_pixels": 2029,
+      "bounds": [
+        22,
+        29,
+        312,
+        95
+      ],
+      "before": {
+        "lines": 2,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      },
+      "after": {
+        "lines": 1,
+        "overflow": true,
+        "font": "Main, sans-serif"
+      }
+    },
+    {
+      "id": "800-button-01",
+      "text": "जाँचें",
+      "feature": "chandrabindu and e matra",
+      "changed_pixels": 172,
+      "bounds": [
+        22,
+        20,
+        62,
+        30
+      ],
+      "before": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      },
+      "after": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      }
+    },
+    {
+      "id": "800-label-16",
+      "text": "ऊँचाई दर्ज करें",
+      "feature": "independent vowel and nasalization",
+      "changed_pixels": 1405,
+      "bounds": [
+        22,
+        20,
+        144,
+        45
+      ],
+      "before": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Main, sans-serif"
+      },
+      "after": {
+        "lines": 1,
+        "overflow": false,
+        "font": "Diagnostic, sans-serif"
+      }
+    }
+  ]
+}
