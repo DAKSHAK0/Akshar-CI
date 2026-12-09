@@ -1,0 +1,28 @@
+name: Publish v0.1.0
+on:
+  push:
+    branches: [release/publish-v0.1.0]
+    paths: [.github/workflows/publish-v0.1.0.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Publish verified reports
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: DAKSHAK0/Akshar-CI
+        run: |
+          set -euo pipefail
+          sha=28007534d064d2d6615e5e0d9f27f4e8ed5e1c95
+          gh api repos/$GH_REPO/actions/artifacts/16339336410/zip > reports.zip
+          echo '3cdf37fe5e14a9ecba777ba5a084eab16545454a58cd49efaae88802cf86bc8a  reports.zip' | sha256sum -c -
+          for suite in control injected; do
+            for ext in html json; do
+              unzip -p reports.zip "$suite/report.$ext" > "$suite-report.$ext"
+              test -s "$suite-report.$ext"
+            done
+          done
+          gh release create v0.1.0 control-report.{html,json} injected-report.{html,json} --target "$sha" --title 'Akshar CI v0.1.0' --notes 'The first release checks 25 Hindi strings across three web components at two viewport widths. The clean control matched all 150 fixtures. The injected comparison detected the five expected changes. Download the HTML reports for before-and-after crops or the JSON reports for fixture-level results.'
