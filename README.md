@@ -1,8 +1,16 @@
 # Akshar CI
 
 [![Akshar rendering checks on main](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml/badge.svg?branch=main)](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml)
+[![Release v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue)](https://github.com/DAKSHAK0/Akshar-CI/releases/tag/v0.1.0)
 
 Catch changes in how Hindi text renders inside a button, a form label with an associated input, and a heading. Akshar CI captures each real HTML fixture in headless Chromium at 320 and 800 CSS pixels. The 25 annotated strings in [the corpus](corpus.tsv) produce 150 comparisons per candidate.
+
+## v0.1.0 release reports
+
+| Comparison | HTML report | JSON results |
+| --- | --- | --- |
+| Clean control · all 150 fixtures matched | [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.json) |
+| Injected regressions · five expected changes | [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.json) |
 
 ## Run the demo
 
