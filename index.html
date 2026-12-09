@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akshar CI · Rendering reports</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f7f6f1; color: #182f33; font: 1.1rem/1.55 Inter, system-ui, sans-serif }
+  main { max-width: 48rem; margin: auto; padding: clamp(2rem, 8vw, 6rem) 1.5rem }
+  h1 { margin: 0; font-size: clamp(3rem, 9vw, 5rem); line-height: 1.1; letter-spacing: -.05em }
+  h2 { margin-top: 2.8rem; font-size: 1.35rem }
+  ul { list-style: none; padding: 0; border-top: 2px solid #315956 }
+  li { padding: 1rem 0; border-bottom: 1px solid #b9c9c3 }
+  a { color: #165953; font-weight: 650; text-underline-offset: .18em }
+  a:focus-visible { outline: 3px solid #92511c; outline-offset: 4px }
+  li p { margin: .35rem 0 0 }
+</style>
+<main>
+  <h1>Akshar CI</h1>
+  <p>Compare how Hindi text renders in buttons, form labels, and headings at mobile and desktop widths.</p>
+  <h2>v0.1.0 rendering reports</h2>
+  <ul>
+    <li><a href="v0.1.0/injected-report.html">View injected regressions</a>
+      <p>See before-and-after crops for five changes involving clipped marks, a missing glyph, and a heading that stops wrapping.</p></li>
+    <li><a href="v0.1.0/control-report.html">View clean control</a>
+      <p>All 150 fixtures matched the baseline across the two viewport widths.</p></li>
+  </ul>
+</main>
+</html>
