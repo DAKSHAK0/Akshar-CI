@@ -9,8 +9,8 @@ Catch changes in how Hindi text renders inside a button, a form label with an as
 
 | Comparison | HTML report | JSON results |
 | --- | --- | --- |
-| Clean control · all 150 fixtures matched | [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.json) |
-| Injected regressions · five expected changes | [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.json) |
+| Clean control · all 150 fixtures matched | [Preview in browser](https://dakshak0.github.io/Akshar-CI/v0.1.0/control-report.html) · [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.json) |
+| Injected regressions · five expected changes | [Preview in browser](https://dakshak0.github.io/Akshar-CI/v0.1.0/injected-report.html) · [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.json) |
 
 ## Run the demo
 
