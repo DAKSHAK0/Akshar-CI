@@ -1,5 +1,7 @@
 # Akshar CI
 
+[![Akshar rendering checks on main](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml/badge.svg?branch=main)](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml)
+
 Catch changes in how Hindi text renders inside a button, a form label with an associated input, and a heading. Akshar CI captures each real HTML fixture in headless Chromium at 320 and 800 CSS pixels. The 25 annotated strings in [the corpus](corpus.tsv) produce 150 comparisons per candidate.
 
 ## Run the demo
@@ -13,6 +15,12 @@ sh reproduce.sh
 The first run downloads Python packages and a locked Linux Chromium package. Subsequent renders use local assets. Open `out/check/injected/report.html` to compare the before/after crops, or inspect its sibling `report.json` for fixture IDs, changed-pixel counts, bounding boxes, overflow, line counts and CSS font stacks. The HTML embeds the images. The clean control report is in `out/check/control/`.
 
 The demo exits successfully only when the healthy repeat matches and the injected differences occur in exactly five fixtures. The clipped upper marks on button 01 and the missing-glyph outline on label 16 each appear at both widths. Heading 24 loses its second line and overflows at 320 px.
+
+## Download reports from GitHub Actions
+
+Sign in to GitHub, open [Akshar rendering checks](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml), and select the run for your commit or pull request. On the run’s **Summary** page, scroll to **Artifacts** and download **akshar-render-reports**.
+
+Extract the ZIP. Open `control/report.html` for the clean comparison or `injected/report.html` for the before-and-after crops of the deliberate regressions. Each folder also contains a `report.json` with fixture-level results.
 
 ## Check a stylesheet in CI
 
