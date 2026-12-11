@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Akshar CI · Rendering report</title>
+<style>* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #f3f6f5;
+  color: #173239;
+  font: 1rem/1.55 Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+main { max-width: 78rem; margin: auto; padding: clamp(1rem, 4vw, 3rem) }
+header, .counts, .controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+header { justify-content: space-between }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em }
+h1, h2 { margin: 0 }
+h2 { font-size: 1.15rem }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin: .35rem 0 }
+.sample { font-size: 1.45rem; white-space: pre-wrap }
+article, .counts {
+  margin: 1.2rem 0;
+  border: 1px solid #c1cecc;
+  background: white;
+  padding: clamp(.8rem, 3vw, 1.7rem);
+  border-radius: .7rem;
+}
+.counts { justify-content: space-between; font-size: 1.1rem }
+.failure, .warning, .passed { border-radius: .3rem; padding: .2rem .6rem; text-transform: capitalize }
+.failure, [role=alert] { background: #ffe8e3; color: #912621 }
+.warning { background: #fff2c3; color: #715009 }
+.passed { background: #d8f3e5; color: #11523b }
+details { margin: 1rem 0 }
+summary, button, select { color: #0a5f59; cursor: pointer }
+summary { font-weight: 650 }
+pre { white-space: pre-wrap }
+label, figcaption { font-size: .9rem; font-weight: 600 }
+button, select, input {
+  font: inherit;
+  background: white;
+  border: 1px solid #88a59e;
+  border-radius: .35rem;
+  padding: .35rem .65rem;
+  max-width: 100%;
+}
+label { min-width: 0; max-width: 100% }
+input, select { display: block }
+input[type=range] { padding: 0; accent-color: #0a5f59 }
+:focus-visible { outline: 3px solid #175bb0; outline-offset: 2px }
+.controls { margin: 1rem 0; align-items: end }
+.interactive, [hidden] { display: none }
+.ready .controls { display: flex }
+.ready button { display: inline-block }
+.scroll { overflow: auto; max-height: 70vh }
+.images { width: calc(100% * var(--zoom, 1)) }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
+figure { margin: 0; min-width: 0; background: #f0f5f4 }
+figcaption { padding: .45rem .6rem }
+img { width: 100%; height: auto; display: block; background: white }
+.viewer figure:nth-child(1) img { width: var(--left) }
+.viewer figure:nth-child(2) img { width: var(--right) }
+.pair figure:nth-child(3), .split figure:nth-child(3), .heat figure:not(:nth-child(3)) { display: none }
+.split { display: grid; position: relative; isolation: isolate }
+.split figure { grid-area: 1 / 1 }
+.split figcaption { display: none }
+.split figure:first-child { clip-path: inset(0 calc(100% - var(--position, 50%)) 0 0); z-index: 1 }
+.split::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--position, 50%);
+  border-left: 2px solid #067363;
+  z-index: 2;
+}
+@media (max-width: 40rem) {
+  .pair { grid-template-columns: 1fr }
+  .counts { font-size: .95rem; gap: .5rem }
+}
+@media print {
+  .ready .interactive { display: none }
+  article { break-inside: avoid }
+  .images { width: 100% }
+  .scroll { overflow: visible; max-height: none }
+}
+</style></head>
+<body><main>
+<header><h1>Akshar CI</h1><span>chromium</span></header>
+<div class="counts"><b>150 fixtures</b>
+<b class="passed">150 passed</b>
+<b class="failure">0 failed</b>
+<b class="warning">0 warnings</b></div>
+<details><summary>Run details</summary>
+<pre>{
+  &quot;total&quot;: 150,
+  &quot;chromium&quot;: &quot;151.0.7922.34&quot;,
+  &quot;environment&quot;: {
+    &quot;browser&quot;: &quot;chromium&quot;,
+    &quot;chromium&quot;: &quot;151.0.7922.34&quot;,
+    &quot;browser_version&quot;: &quot;151.0.7922.34&quot;,
+    &quot;font_weight&quot;: null,
+    &quot;text_scale&quot;: 1,
+    &quot;corpus_sha256&quot;: &quot;c658d58a919fed4e7a75ba6928bdd95c4d5a61ecb00ee218d2591faea878199f&quot;,
+    &quot;font_sha256&quot;: &quot;79a470365ccb210fa3c7d8d8ff2e005ef9d983cfd067f735a0caf7e15070ca9f&quot;,
+    &quot;css_sha256&quot;: &quot;e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855&quot;,
+    &quot;scale&quot;: 1,
+    &quot;color_scheme&quot;: &quot;light&quot;,
+    &quot;language&quot;: &quot;hi-IN&quot;,
+    &quot;platform&quot;: &quot;Linux&quot;,
+    &quot;architecture&quot;: &quot;x86_64&quot;,
+    &quot;commit&quot;: &quot;232cd182523297120cf9e3b05dca419e0cc3a87a&quot;,
+    &quot;revision&quot;: &quot;0ee2bf461c524d35be02a69a77671ec2&quot;
+  }
+}</pre></details>
+<details><summary>Passing fixtures</summary><ul><li>320-button-01</li><li>320-button-02</li><li>320-button-03</li><li>320-button-04</li><li>320-button-05</li><li>320-button-06</li><li>320-button-07</li><li>320-button-08</li><li>320-button-09</li><li>320-button-10</li><li>320-button-11</li><li>320-button-12</li><li>320-button-13</li><li>320-button-14</li><li>320-button-15</li><li>320-button-16</li><li>320-button-17</li><li>320-button-18</li><li>320-button-19</li><li>320-button-20</li><li>320-button-21</li><li>320-button-22</li><li>320-button-23</li><li>320-button-24</li><li>320-button-25</li><li>320-heading-01</li><li>320-heading-02</li><li>320-heading-03</li><li>320-heading-04</li><li>320-heading-05</li><li>320-heading-06</li><li>320-heading-07</li><li>320-heading-08</li><li>320-heading-09</li><li>320-heading-10</li><li>320-heading-11</li><li>320-heading-12</li><li>320-heading-13</li><li>320-heading-14</li><li>320-heading-15</li><li>320-heading-16</li><li>320-heading-17</li><li>320-heading-18</li><li>320-heading-19</li><li>320-heading-20</li><li>320-heading-21</li><li>320-heading-22</li><li>320-heading-23</li><li>320-heading-24</li><li>320-heading-25</li><li>320-label-01</li><li>320-label-02</li><li>320-label-03</li><li>320-label-04</li><li>320-label-05</li><li>320-label-06</li><li>320-label-07</li><li>320-label-08</li><li>320-label-09</li><li>320-label-10</li><li>320-label-11</li><li>320-label-12</li><li>320-label-13</li><li>320-label-14</li><li>320-label-15</li><li>320-label-16</li><li>320-label-17</li><li>320-label-18</li><li>320-label-19</li><li>320-label-20</li><li>320-label-21</li><li>320-label-22</li><li>320-label-23</li><li>320-label-24</li><li>320-label-25</li><li>800-button-01</li><li>800-button-02</li><li>800-button-03</li><li>800-button-04</li><li>800-button-05</li><li>800-button-06</li><li>800-button-07</li><li>800-button-08</li><li>800-button-09</li><li>800-button-10</li><li>800-button-11</li><li>800-button-12</li><li>800-button-13</li><li>800-button-14</li><li>800-button-15</li><li>800-button-16</li><li>800-button-17</li><li>800-button-18</li><li>800-button-19</li><li>800-button-20</li><li>800-button-21</li><li>800-button-22</li><li>800-button-23</li><li>800-button-24</li><li>800-button-25</li><li>800-heading-01</li><li>800-heading-02</li><li>800-heading-03</li><li>800-heading-04</li><li>800-heading-05</li><li>800-heading-06</li><li>800-heading-07</li><li>800-heading-08</li><li>800-heading-09</li><li>800-heading-10</li><li>800-heading-11</li><li>800-heading-12</li><li>800-heading-13</li><li>800-heading-14</li><li>800-heading-15</li><li>800-heading-16</li><li>800-heading-17</li><li>800-heading-18</li><li>800-heading-19</li><li>800-heading-20</li><li>800-heading-21</li><li>800-heading-22</li><li>800-heading-23</li><li>800-heading-24</li><li>800-heading-25</li><li>800-label-01</li><li>800-label-02</li><li>800-label-03</li><li>800-label-04</li><li>800-label-05</li><li>800-label-06</li><li>800-label-07</li><li>800-label-08</li><li>800-label-09</li><li>800-label-10</li><li>800-label-11</li><li>800-label-12</li><li>800-label-13</li><li>800-label-14</li><li>800-label-15</li><li>800-label-16</li><li>800-label-17</li><li>800-label-18</li><li>800-label-19</li><li>800-label-20</li><li>800-label-21</li><li>800-label-22</li><li>800-label-23</li><li>800-label-24</li><li>800-label-25</li></ul></details></main>
+<script>"use strict";
+const cards = [...document.querySelectorAll("article")];
+const query = document.querySelector("#query");
+const filters = [...document.querySelectorAll("[data-field]")];
+function applyFilters() {
+  const term = query.value.toLowerCase().trim();
+  let visible = 0;
+  for (const card of cards) {
+    const matches = filters.every(filter =>
+      !filter.value || filter.value === card.dataset[filter.dataset.field]
+    );
+    card.hidden = !matches || !card.textContent.toLowerCase().includes(term);
+    if (!card.hidden) visible++;
+  }
+  document.querySelector("#count").textContent = visible + " of " + cards.length + " findings";
+}
+if (query) {
+  query.addEventListener("input", applyFilters);
+  for (const filter of filters) filter.addEventListener("change", applyFilters);
+  applyFilters();
+}
+for (const viewer of document.querySelectorAll(".viewer")) {
+  const images = viewer.querySelector(".images");
+  const mode = viewer.querySelector(".mode");
+  const zoom = viewer.querySelector(".zoom");
+  const slider = viewer.querySelector(".slider");
+  const range = slider.querySelector("input");
+  mode.addEventListener("change", () => {
+    images.className = "images " + mode.value;
+    slider.hidden = mode.value !== "split";
+    viewer.querySelector(".legend").hidden = mode.value !== "heat";
+  });
+  zoom.addEventListener("change", () => images.style.setProperty("--zoom", zoom.value));
+  range.addEventListener("input", () => {
+    images.style.setProperty("--position", range.value + "%");
+    slider.querySelector("output").value = range.value + "%";
+  });
+}
+for (const button of document.querySelectorAll(".copy")) {
+  button.addEventListener("click", async () => {
+    const code = button.previousElementSibling;
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "Selected for manual copy";
+    }
+  });
+}
+document.body.classList.add("ready");
+</script></body></html>
