@@ -1,5 +1,7 @@
 """One read-only visit per public page. Only report geometry flags."""
 
+import re
+
 from playwright.sync_api import Error, sync_playwright
 from validate import SITES
 
@@ -8,7 +10,23 @@ from akshar.render import MEASURE
 keys = ["visible", "lines", "overflow", "vertical_overflow", "clipped", "font_failed"]
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    for url, (tag, phrase) in SITES.items():
+    sites = {
+        u: v
+        for u, v in SITES.items()
+        if u in ("https://www.bbc.com/hindi", "https://www.mozilla.org/hi-IN/")
+    }
+    sites.update(
+        {
+            u: ("h1,h2", re.compile("[अ-ह]"))
+            for u in [
+                "https://hi.wikipedia.org/",
+                "https://support.google.com/websearch/?hl=hi",
+                "https://www.unicef.org/india/hi",
+                "https://hi.wikisource.org/",
+            ]
+        }
+    )
+    for url, (tag, phrase) in sites.items():
         with browser.new_context(
             locale="hi-IN",
             viewport={"width": 320, "height": 850},
@@ -29,9 +47,9 @@ with sync_playwright() as pw:
                         "Promise.race([document.fonts.ready.then(()=>true),new Promise(r=>setTimeout(()=>r(false),4000))])"
                     )
                     loc = page.locator(tag).filter(has_text=phrase)
-                    if not loc.count():
+                    if not any(el.is_visible() for el in loc.all()[:25]):
                         loc = page.locator("h1,h2,h3,button,a,p").filter(
-                            has_text=__import__("re").compile("[अ-ह]")
+                            has_text=re.compile("[अ-ह]")
                         )
                         exact = False
                     else:
@@ -41,10 +59,14 @@ with sync_playwright() as pw:
                         print("OBS", url, width, "no visible sample")
                         continue
                     data = target.evaluate(MEASURE, False)
+                    box = target.evaluate(
+                        """el => {const css=getComputedStyle(el);return [el.offsetWidth,el.offsetHeight,css.clip!=='auto',css.clipPath!=='none',css.position==='absolute']}"""
+                    )
                     print(
                         "OBS",
                         url,
                         width,
+                        box,
                         "exact" if exact else "alternate",
                         {k: int(data[k]) for k in keys},
                     )
