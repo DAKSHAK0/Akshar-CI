@@ -38,6 +38,20 @@ The additional Noto Sans Regular fonts remain system dependencies under the SIL 
 
 ## Independent Hindi review
 
+### Offline review desk
+
+Build a standalone HTML file with Python from the source checkout. Use a fresh output path.
+
+```sh
+python corpus/audit.py desk out/hi-ref/index.json review.html
+```
+
+The builder checks each PNG against the supplied index and embeds the images and expected text. Use a trusted reference and keep the file private if its content is sensitive. Give each reviewer a separate copy of the blank desk. Open it locally in Chromium, enter a pseudonym and choose a role before recording a decision. Review the image at actual size, then zoom to inspect marks. Use **Next** to skip an unseen case. Verdict changes are recorded on navigation, draft save or export. A concern requires a severity, observation and proposed change.
+
+**Save draft** downloads JSON to resume in the same desk. It preserves unfinished edits separately from recorded decisions. Check that the file downloaded before you close the tab. The browser may still show a warning because the desk cannot verify the download. **Resume draft** checks the reference digest and restores the review. Complete or clear unfinished decisions before exporting. **Export TSV** writes all rows, including pending ones, in the worksheet format below. Drafts contain reviewer notes. Keep them separate and private. Exporting a file does not constitute approval.
+
+### Plain worksheets
+
 Generate two separate UTF-8 TSV sheets from a fresh fixture reference. Use the same index and PNGs for both reviewers.
 
 ```sh
