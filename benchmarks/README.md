@@ -43,3 +43,7 @@ Linux x86-64, Chromium 133.0.6943.0, three clean checks and three broken checks,
 | 15 | 45 | 0 | 0 | 100% | 100% | 100% |
 
 Both false-positive and false-negative rates were 0% on these trials. The sample contains 20 distinct comparisons repeated three times. A positive means a component was reported as a failure. Warnings are counted as negatives. These figures measure fixture-level change detection on the specific stylesheet above. Correct diagnosis of a cause, linguistic quality and accuracy on other applications require separate evaluation.
+
+### Integrated three-engine run
+
+See the individual [Chromium](results/chromium.json), [Firefox](results/firefox.json) and [WebKit](results/webkit.json) records for timings, memory samples and per-run fixture IDs. All three recorded 15 true positives, 45 true negatives and zero false positives or negatives per engine over three repeats. Within each engine, all clean crops, changed crops and failure IDs were stable. Shared hardware and browser versions influence timing and memory. Repeating the same application increases confidence in repeatability, not diversity of the sample.
