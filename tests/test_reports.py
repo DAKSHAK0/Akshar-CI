@@ -98,6 +98,10 @@ def test_report_controls(rendered):
         page.locator(".mode").select_option("heat")
         page.locator(".zoom").select_option("2")
         assert page.locator(".legend").is_visible()
+        heatmap = page.locator(".heat figure:nth-child(3) img")
+        heatmap.scroll_into_view_if_needed()
+        heatmap.evaluate("img => img.decode()")
+        assert heatmap.evaluate("img => img.naturalWidth > 0")
         assert page.locator(".heat img:visible").count() == 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("[data-field=status]").select_option("warning")

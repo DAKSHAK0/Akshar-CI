@@ -1,5 +1,7 @@
 name: Publish verified release
 on:
+  push:
+    branches: ["publish/v*"]
   workflow_dispatch:
     inputs:
       version:
@@ -12,13 +14,13 @@ permissions:
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.event.created)
     uses: ./.github/workflows/render.yml
   build:
     needs: verify
     runs-on: ubuntu-24.04
     env:
-      VERSION: ${{ inputs.version }}
+      VERSION: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,7 +30,9 @@ jobs:
           python-version: '3.12'
       - name: Build and smoke-test distributions
         run: |
+          VERSION="${VERSION#publish/}"
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          export VERSION
           python -m pip install build
           python -m build
           python -m pip install dist/*.whl
@@ -64,8 +68,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || github.ref_name }}
         run: |
+          VERSION="${VERSION#publish/}"
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
           for browser in chromium firefox webkit; do
             for suite in control injected; do
               for ext in html json xml sarif; do

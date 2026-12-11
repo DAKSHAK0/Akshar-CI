@@ -40,7 +40,7 @@ def _image(label: str, image: Image.Image | None, key: str) -> str:
     encoded = base64.b64encode(buffer.getvalue()).decode("ascii")
     return (
         f"<figure><figcaption>{label} · {image.width} × {image.height}</figcaption>"
-        f'<img loading="lazy" alt="{label} for {_html(key)}" '
+        f'<img loading="lazy" width="{image.width}" height="{image.height}" alt="{label} for {_html(key)}" '
         f'src="data:image/png;base64,{encoded}"></figure>'
     )
 

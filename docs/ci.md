@@ -56,3 +56,5 @@ The image includes all three Playwright engines. Use a separate approved baselin
 ## Release on GitHub
 
 Run **Publish verified release** manually from `main` and enter a new stable tag, for example `v1.0.0`. The workflow repeats the browser matrix, tests, builds the wheel and source distribution, checks the installed version and runs the Docker demo. Only the final publication job has repository write permissions. It targets the verified commit and attaches the distributions and browser reports to the GitHub release. External package registry publication requires separate owner approval.
+
+Alternatively create a new branch named `publish/v1.0.0` at the reviewed main commit for that version. Only the branch creation event starts the release. Publication checks that the target still equals the head of main and that the version matches the wheel.

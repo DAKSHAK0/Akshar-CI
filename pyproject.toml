@@ -21,7 +21,7 @@ akshar = ["data/*","templates/*"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
-namespaces = false
+include = ["akshar*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

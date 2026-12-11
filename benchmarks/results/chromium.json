@@ -1,0 +1,86 @@
+{
+  "browser": "chromium",
+  "version": "133.0.6943.0",
+  "platform": "Linux",
+  "architecture": "x86_64",
+  "baseline": {
+    "seconds": 3.423,
+    "sampled_peak_rss_mib": 514.64,
+    "exit": 0
+  },
+  "stable_crops_and_failures": {
+    "clean": true,
+    "regression": true
+  },
+  "trials": [
+    {
+      "suite": "clean",
+      "failed": [],
+      "seconds": 3.265,
+      "sampled_peak_rss_mib": 515.46,
+      "exit": 0
+    },
+    {
+      "suite": "clean",
+      "failed": [],
+      "seconds": 2.909,
+      "sampled_peak_rss_mib": 516.75,
+      "exit": 0
+    },
+    {
+      "suite": "clean",
+      "failed": [],
+      "seconds": 2.8,
+      "sampled_peak_rss_mib": 514.88,
+      "exit": 0
+    },
+    {
+      "suite": "regression",
+      "failed": [
+        "320-checkout-title",
+        "320-delivery",
+        "320-pay",
+        "800-delivery",
+        "800-pay"
+      ],
+      "seconds": 2.493,
+      "sampled_peak_rss_mib": 510.15,
+      "exit": 1
+    },
+    {
+      "suite": "regression",
+      "failed": [
+        "320-checkout-title",
+        "320-delivery",
+        "320-pay",
+        "800-delivery",
+        "800-pay"
+      ],
+      "seconds": 2.718,
+      "sampled_peak_rss_mib": 509.91,
+      "exit": 1
+    },
+    {
+      "suite": "regression",
+      "failed": [
+        "320-checkout-title",
+        "320-delivery",
+        "320-pay",
+        "800-delivery",
+        "800-pay"
+      ],
+      "seconds": 2.451,
+      "sampled_peak_rss_mib": 510.76,
+      "exit": 1
+    }
+  ],
+  "true_positives": 15,
+  "true_negatives": 45,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "false_positive_rate": 0.0,
+  "false_negative_rate": 0.0,
+  "accuracy": 1.0
+}
