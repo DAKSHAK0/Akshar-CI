@@ -1,0 +1,20 @@
+base_url: index.html
+font: ../../src/akshar/data/NotoSansDevanagari-Regular.ttf
+language: hi
+viewports: [320, 800]
+components:
+  - name: checkout-title
+    selector: h1
+    text: कृपया अपना पता और ऑर्डर जाँचें
+  - name: book
+    selector: "#book"
+    text: कहानी संग्रह की १ प्रति
+  - name: delivery
+    selector: "label[for='address']"
+    text: डिलीवरी का पता
+  - name: total
+    selector: "#total"
+    text: कुल राशि ₹३५०
+  - name: pay
+    selector: button
+    text: भुगतान करें
