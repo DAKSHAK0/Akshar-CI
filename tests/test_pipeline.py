@@ -329,6 +329,8 @@ def test_invalidation_respects_ownership_and_lock(pipeline):
     [
         (measure(), measure(visible=False, fonts=[]), False),
         (measure(visible=False, fonts=[]), measure(), False),
+        (measure(), measure(missing=True, visible=False, font="", fonts=[]), False),
+        (measure(missing=True, visible=False, font="", fonts=[]), measure(), False),
         (measure(), measure(fonts=["Other"]), True),
         (measure(), measure(visible=False, font="Other", fonts=[]), True),
     ],
@@ -342,3 +344,20 @@ def test_painted_font_evidence(tmp_path, first, second, warn):
         d["code"] for row in result["failures"] + result["warnings"] for d in row["diagnostics"]
     }
     assert ("font-change" in codes) == warn
+
+
+@pytest.mark.parametrize("linked", [False, True])
+def test_approval_requires_original_output_marker(pipeline, linked):
+    base, output = pipeline
+    assert runner.run("baseline", {}, base, output, "") == 0
+    assert runner.run("check", {}, base, output, "new") == 1
+    before = storage.read(base)
+    marker = output / ".akshar-run"
+    marker.unlink()
+    if linked:
+        marker.symlink_to(output / "report.json")
+    runner.invalidate_check(output)
+    assert runner.run("approve", {}, base, output, "") == 4
+    assert runner.run("approve", {}, base, output, "", ids=("320-first",)) == 4
+    assert runner.run("check", {}, base, output, "") == 2
+    assert storage.read(base) == before

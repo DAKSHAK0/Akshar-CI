@@ -95,20 +95,19 @@ INVALID_CHECK = ".akshar-invalid"
 STALE_MESSAGE = "The last check failed configuration validation. Run check again."
 
 
+def managed_output(output: Path) -> bool:
+    marker = output / ".akshar-run"
+    return not output.is_symlink() and not marker.is_symlink() and marker.is_file()
+
+
 def invalidate_check(output: Path) -> None:
     """Preserve prior files but revoke approval until atomic publication replaces them."""
     output = output.absolute()
     try:
-        if output.is_symlink() or not (output / ".akshar-run").is_file():
+        if not managed_output(output):
             return
         with FileLock(str(output) + ".lock.tmp", timeout=0):
-            marker = output / ".akshar-run"
-            if (
-                output.is_symlink()
-                or marker.is_symlink()
-                or not marker.is_file()
-                or not (output / "crops" / "index.json").is_file()
-            ):
+            if not managed_output(output) or not (output / "crops" / "index.json").is_file():
                 return
             try:
                 (output / INVALID_CHECK).touch(exist_ok=False)
@@ -120,6 +119,8 @@ def invalidate_check(output: Path) -> None:
 
 
 def approve(base, output, stage, ids):
+    if not managed_output(output):
+        raise BaselineError("Missing or invalid Akshar output marker. Run check again.")
     if os.path.lexists(output / INVALID_CHECK):
         raise BaselineError(STALE_MESSAGE)
     old = read(base)
@@ -224,10 +225,7 @@ def run(
             if (
                 not writing
                 and dest.exists()
-                and (
-                    not dest.is_dir()
-                    or (any(dest.iterdir()) and not (dest / ".akshar-run").is_file())
-                )
+                and (not dest.is_dir() or (any(dest.iterdir()) and not managed_output(dest)))
             ):
                 print("Select an empty directory or an Akshar output", file=sys.stderr)
                 return 2
