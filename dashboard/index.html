@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Akshar CI · Typography lab</title>
+  <link rel="stylesheet" href="lab.css">
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="../">Akshar CI</a>
+    <nav aria-label="Tools">
+      <a href="#lab" aria-current="page">Typography lab</a>
+      <a href="#reports">Report explorer</a>
+    </nav>
+  </header>
+  <main>
+    <section id="lab" aria-labelledby="lab-title">
+      <h1 id="lab-title">Test your text</h1>
+      <p>Try different scripts and widths to see how text fits on this device.</p>
+      <div class="workspace">
+        <form id="controls">
+          <label>Sample
+            <select id="sample">
+              <option value="hi" lang="hi">हिन्दी · Hindi</option>
+              <option value="bn" lang="bn">বাংলা · Bengali</option>
+              <option value="gu" lang="gu">ગુજરાતી · Gujarati</option>
+              <option value="ta" lang="ta">தமிழ் · Tamil</option>
+              <option value="te" lang="te">తెలుగు · Telugu</option>
+            </select>
+          </label>
+          <label>Text
+            <textarea id="copy" maxlength="1000" rows="3" spellcheck="false" autocomplete="off" lang="hi">कृपया अपना पंजीकरण क्रमांक दर्ज करें</textarea>
+          </label>
+          <label for="width">Box width <output for="width"></output>
+            <input type="range" min="96" max="480" value="320" id="width">
+          </label>
+          <label for="size">Font size <output for="size"></output>
+            <input type="range" min="12" max="64" value="28" id="size">
+          </label>
+          <label for="leading">Line height <output for="leading"></output>
+            <input type="range" min="0.8" max="2" step="0.1" value="1.5" id="leading">
+          </label>
+          <label><input type="checkbox" id="wrap" checked> Allow wrapping</label>
+          <button type="reset">Reset sample</button>
+        </form>
+        <div class="results">
+          <div class="stage" tabindex="0" role="region" aria-label="Live preview. Scroll sideways to view wide boxes.">
+            <div class="canvas"><div id="box" lang="hi"></div></div>
+          </div>
+          <div class="readout">
+            <p id="status" role="status"></p>
+            <dl>
+              <div><dt>Est. lines</dt><dd id="lines"></dd></div>
+              <div><dt>Overflow X</dt><dd id="overX"></dd></div>
+              <div><dt>Overflow Y</dt><dd id="overY"></dd></div>
+            </dl>
+            <p>The box is 128 px tall. Measurements use your browser’s fonts and layout bounds. Inspect marks and glyph shapes by eye.</p>
+            <details>
+              <summary>Unicode code points</summary>
+              <code id="points"></code>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="reports" aria-labelledby="report-title" hidden>
+      <h1 id="report-title">Explore a report</h1>
+      <p>Open a local Akshar CI report.json file up to 10 MiB. For screenshots, open its companion HTML report.</p>
+      <label class="file">Select JSON report
+        <input id="file" type="file" accept=".json,application/json">
+      </label>
+      <p id="message" role="status"></p>
+      <div id="review" hidden>
+        <dl>
+          <div><dt>Passed</dt><dd id="passed"></dd></div>
+          <div><dt>Warnings</dt><dd id="warnings"></dd></div>
+          <div><dt>Failures</dt><dd id="failures"></dd></div>
+        </dl>
+        <div class="filters">
+          <label>Search by fixture, text or diagnostic
+            <input type="search" id="query" autocomplete="off">
+          </label>
+          <label>Status
+            <select id="filter">
+              <option value="">All findings</option>
+              <option>Failure</option>
+              <option>Warning</option>
+            </select>
+          </label>
+        </div>
+        <p id="count" role="status"></p>
+        <div id="rows"></div>
+        <button type="button" id="more" hidden>Show more</button>
+      </div>
+    </section>
+  </main>
+  <footer>Text and files stay in your browser. <a href="https://github.com/DAKSHAK0/Akshar-CI">Project on GitHub</a></footer>
+</body>
+</html>

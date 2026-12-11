@@ -1,5 +1,12 @@
 # Changes
 
+## v1.1.0
+
+- Explore text and filter JSON results in a browser, inspect a tab with the Chromium extension and record mobile observations locally.
+- Check script coverage, review shaping evidence and run Bengali, Gujarati, Tamil and Telugu fixture packs.
+- Reproduce the Hindi page snapshot study and generate a Hindi review worksheet.
+- Verify Python release checksums before an optional, manually authorized PyPI publication.
+
 ## v1.0.0
 
 - Capture configured HTML pages and application routes across Chromium, Firefox and WebKit.

@@ -1,0 +1,146 @@
+{
+  "mode": "inert-snapshots",
+  "results": [
+    {
+      "url": "https://www.bbc.com/hindi",
+      "tag": "h2",
+      "html_sha256": "7782d374d12c7d340f33d789c94e1c67460b800a464d01fdec3c90d769086036",
+      "chromium": "133.0.6943.0",
+      "font_sha256": "79a470365ccb210fa3c7d8d8ff2e005ef9d983cfd067f735a0caf7e15070ca9f",
+      "cases": [
+        {
+          "width": 320,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        },
+        {
+          "width": 800,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "url": "https://www.mozilla.org/hi-IN/",
+      "tag": "button",
+      "html_sha256": "acf395a9025a716da9365bd8d5a832bd4fee233a3756ea28f5e51fd0e9c2888f",
+      "chromium": "133.0.6943.0",
+      "font_sha256": "79a470365ccb210fa3c7d8d8ff2e005ef9d983cfd067f735a0caf7e15070ca9f",
+      "cases": [
+        {
+          "width": 320,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        },
+        {
+          "width": 800,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "url": "https://www.un.org/hi/",
+      "tag": "a",
+      "html_sha256": "da0650e7ed7d581d886efe7ebd2e44d48ede4486d99563cb8ad733408c8ace67",
+      "chromium": "133.0.6943.0",
+      "font_sha256": "79a470365ccb210fa3c7d8d8ff2e005ef9d983cfd067f735a0caf7e15070ca9f",
+      "cases": [
+        {
+          "width": 320,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        },
+        {
+          "width": 800,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "url": "https://www.pmindia.gov.in/hi/",
+      "tag": "h2",
+      "html_sha256": "895a8d3ab38e6afa23552e3ec9fd1a427428f5be1f57bc21f8af2805ab531498",
+      "chromium": "133.0.6943.0",
+      "font_sha256": "79a470365ccb210fa3c7d8d8ff2e005ef9d983cfd067f735a0caf7e15070ca9f",
+      "cases": [
+        {
+          "width": 320,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        },
+        {
+          "width": 800,
+          "lines": 1,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": false,
+          "clipped": false,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "url": "https://hi.wordpress.org/",
+      "tag": "h1",
+      "html_sha256": "8ca9588d1e5bec38974111af41898ed2b8179f18c139e010116e55d4cea7ddc3",
+      "chromium": "133.0.6943.0",
+      "font_sha256": "79a470365ccb210fa3c7d8d8ff2e005ef9d983cfd067f735a0caf7e15070ca9f",
+      "cases": [
+        {
+          "width": 320,
+          "lines": 4,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": true,
+          "clipped": false,
+          "status": "failures",
+          "codes": [
+            "overflow"
+          ]
+        },
+        {
+          "width": 800,
+          "lines": 2,
+          "visible": true,
+          "overflow": false,
+          "vertical_overflow": true,
+          "clipped": false,
+          "status": "failures",
+          "codes": [
+            "overflow"
+          ]
+        }
+      ]
+    }
+  ]
+}

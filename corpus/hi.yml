@@ -1,0 +1,6 @@
+browser: chromium
+language: hi-IN
+corpus: hindi.tsv
+viewports: [320, 800]
+baseline: ../out/hi-ref
+output: ../out/hi-check

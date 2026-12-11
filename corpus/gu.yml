@@ -1,0 +1,7 @@
+browser: chromium
+language: gu-IN
+font: /usr/share/fonts/truetype/noto/NotoSansGujarati-Regular.ttf
+corpus: gujarati.tsv
+viewports: [320, 800]
+baseline: ../out/gu-ref
+output: ../out/gu-check
