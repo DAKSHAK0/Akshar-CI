@@ -58,7 +58,7 @@ input[type=range] { padding: 0; accent-color: #0a5f59 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
 figure { margin: 0; min-width: 0; background: #f0f5f4 }
 figcaption { padding: .45rem .6rem }
-img { width: 100%; display: block; background: white }
+img { width: 100%; height: auto; display: block; background: white }
 .viewer figure:nth-child(1) img { width: var(--left) }
 .viewer figure:nth-child(2) img { width: var(--right) }
 .pair figure:nth-child(3), .split figure:nth-child(3), .heat figure:not(:nth-child(3)) { display: none }
