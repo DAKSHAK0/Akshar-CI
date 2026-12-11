@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Akshar CI · Hindi review desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ee;color:#193739;font:16px/1.5 system-ui}
+main{max-width:1040px;margin:auto;padding:24px 4%}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav{justify-content:space-between}header{border-bottom:1px solid #bac9c2;padding-bottom:14px}
+h1{font:normal clamp(30px,5vw,48px) Georgia;margin:18px 0}b,small{color:#166254;letter-spacing:.08em;font-weight:700}
+small{font-size:12px;text-transform:uppercase}section{background:white;border:1px solid #d5ddd8;border-radius:14px;padding:20px;margin:16px 0}
+button,select,input,textarea,.file{border:1px solid #9cb4ac;border-radius:8px;background:white;color:inherit;font:inherit;padding:8px 12px;max-width:100%}
+button,.file{cursor:pointer}button:hover,.file:hover{background:#e3f4ed}.primary,.primary:hover{background:#12584d;color:white}
+:focus-visible{outline:3px solid #bc6418}button:disabled{opacity:.45;cursor:default}
+#frame{overflow:auto;border:1px solid #cbd8d3;margin:10px 0;background:#f9fbfa}img{display:block}
+#expected{font:30px/1.65 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+code{overflow-wrap:anywhere;font-size:13px}progress{width:100%;accent-color:#167466;height:12px}
+p{margin:8px 0}#message{color:#8d3908;min-height:24px}textarea{display:block;width:100%}
+label{display:block}#id{width:145px}#jump{width:90px}#notes label{margin:8px 0}
+@media(max-width:520px){section{padding:12px}button,.file{padding:8px}main{padding-top:14px}}
+</style>
+<main>
+<header><b>अ · AKSHAR CI</b><div class="row"><button id="resume">Resume draft</button><input hidden type="file" id="file" accept=".json"><button id="draft">Save draft</button><button class="primary" id="export">Export TSV</button></div></header>
+<h1>Hindi review desk</h1>
+<p>Review each original image before zooming. Save a draft before closing. Your work stays on this device.</p>
+<section><div class="row"><label>Reviewer ID <input id="id" placeholder="e.g. R07" maxlength="32"></label>
+<label>Role <select id="role"><option value="reader">Hindi reader</option><option value="typographer">Typographer</option></select></label></div>
+<p id="guide"></p><progress id="bar"></progress><div id="count" aria-live="polite"></div></section>
+<nav><div class="row"><button id="prev">← Back</button><label>Case <input id="jump" type="number" min="1"></label><button id="next">Next →</button></div><button id="pending">Next unreviewed</button></nav>
+<section><div class="row"><small>Original capture</small><code id="name"></code><button id="zoom">Zoom 2×</button></div>
+<div id="frame"><img id="image" alt="Captured Hindi component"></div>
+<small>Expected text</small><p lang="hi" id="expected"></p><p id="focus"></p><details><summary>Unicode sequence</summary><code id="points"></code></details></section>
+<section><div class="row"><label>Verdict <select id="verdict"><option value="pending">Unreviewed</option><option value="accept">Accept</option><option value="revise">Revise</option><option value="uncertain">Uncertain</option></select></label>
+<label>Severity <select id="severity"><option value="">None</option><option>minor</option><option>major</option><option>blocking</option></select></label></div>
+<div id="notes"><label>Observation<textarea id="observation" rows="2" maxlength="2000"></textarea></label><label>Proposed change<textarea id="change" rows="2" maxlength="2000"></textarea></label></div>
+<button class="primary" id="record">Record &amp; continue</button><p role="status" id="message"></p></section>
+<details><summary>About this worksheet</summary>Independent review only. Use a pseudonym. Drafts include your ID and notes. A pending row has no verdict. Export a TSV for the coordinator. Import its columns as plain text. Images and text come from the reference index with SHA-256 <code id="digest"></code>.</details>
+</main>
+<script id="source" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const [header,cases]=JSON.parse($("source").textContent);
+const digest=cases[0][0][0], total=cases.length;
+const fields=["verdict","severity","observation","change"];
+const blank=["pending","","","",""];
+let records=cases.map(()=>blank.slice()), pos=0, dirty=false, edited=false;
+const say=text=>$("message").textContent=text;
+const validID=id=>/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,31}$/.test(id);
+const concern=v=>v==="revise"||v==="uncertain";
+const validRow=r=>Array.isArray(r)&&r.length===5&&r.every(s=>typeof s==="string"&&s.length<=2000)
+ &&["pending","accept","revise","uncertain"].includes(r[0])
+ &&(concern(r[0])?["minor","major","blocking"].includes(r[1])&&r[2].trim()&&r[3].trim():!r[1])
+ &&(r[0]==="pending"?r[4]==="":/^\d{4}-\d{2}-\d{2}$/.test(r[4]));
+function guide(){
+ $("guide").textContent=$("role").value==="reader"?"Check meaning, spelling, natural phrasing and line breaks.":"Check marks, conjuncts, spacing, clipping and join controls.";
+}
+function severity(){
+ $("severity").disabled=!concern($("verdict").value);
+ if($("severity").disabled)$("severity").value="";
+}
+function show(i){
+ pos=i;edited=false;
+ const [row,text,base64]=cases[i], rec=records[i];
+ $("jump").value=i+1;
+ $("prev").disabled=i===0;$("next").disabled=i===total-1;
+ $("image").removeAttribute("width");$("zoom").textContent="Zoom 2×";
+ $("image").src="data:image/png;base64,"+base64;
+ $("frame").scrollLeft=0;
+ $("name").textContent=row[1];$("expected").textContent=text;
+ $("points").textContent=row[3];$("focus").textContent=row[4];
+ fields.forEach((id,j)=>$(id).value=rec[j]);severity();
+ const done=records.filter(r=>r[0]!=="pending").length;
+ $("bar").value=done;
+ $("count").textContent=done+" of "+total+" reviewed · "+records.filter(r=>concern(r[0])).length+" for follow-up";
+ $("id").disabled=$("role").disabled=done>0;guide();say("");
+}
+function commit(){
+ if(!edited)return true;
+ const r=fields.map(id=>$(id).value);
+ r.push(r[0]==="pending"?"":new Date().toISOString().slice(0,10));
+ if(r[0]!=="pending"&&!validID($("id").value)){
+  say("Enter a reviewer ID using letters, digits, underscores or internal hyphens.");$("id").focus();return false;
+ }
+ if(!validRow(r)){say("Add severity, observation and proposed change for this concern.");return false;}
+ records[pos]=r;edited=false;dirty=true;return true;
+}
+function go(i){
+ if(!Number.isInteger(i)||i<0||i>=total||!commit()){$("jump").value=pos+1;return;}
+ show(i);
+}
+$("prev").onclick=()=>go(pos-1);
+$("next").onclick=()=>go(pos+1);
+$("jump").onchange=()=>go(Number($("jump").value)-1);
+$("pending").onclick=()=>{
+ if(!commit())return;
+ for(let n=1;n<=total;n++){
+  const i=(pos+n)%total;
+  if(records[i][0]==="pending"){show(i);return;}
+ }
+ show(pos);say("All cases reviewed. Export the worksheet.");
+};
+$("record").onclick=()=>{
+ if($("verdict").value==="pending"){say("Select a verdict or use Next to leave this case pending.");return;}
+ if(commit())$("pending").click();
+};
+$("role").onchange=guide;
+$("zoom").onclick=()=>{
+ const img=$("image");
+ if(img.hasAttribute("width")){img.removeAttribute("width");$("zoom").textContent="Zoom 2×";}
+ else if(img.naturalWidth){img.width=2*img.naturalWidth;$("zoom").textContent="Actual size";}
+};
+for(const field of fields)$(field).oninput=()=>{edited=true;severity();};
+function save(text,type,name){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$("draft").onclick=()=>{
+ if(!commit())return;
+ const id=$("id").value,role=$("role").value;
+ if(id&&!validID(id)){say("Check your reviewer ID.");return;}
+ show(pos);
+ save(JSON.stringify({digest,id,role,pos,records}),"application/json","akshar-"+role+"-draft.json");
+ dirty=false;say("Keep the downloaded draft to resume later.");
+};
+$("resume").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+ const f=$("file").files[0];$("file").value="";if(!f)return;
+ try{
+  if(f.size>32000000)throw Error();
+  const d=JSON.parse(await f.text());
+  if(d.digest!==digest||!["reader","typographer"].includes(d.role)||typeof d.id!=="string"
+    ||!Number.isInteger(d.pos)||d.pos<0||d.pos>=total||!Array.isArray(d.records)
+    ||d.records.length!==total||!d.records.every(validRow)
+    ||(!validID(d.id)&&(d.id||d.records.some(r=>r[0]!=="pending"))))throw Error();
+  if((dirty||edited)&&!confirm("Replace unsaved changes with this draft?"))return;
+  records=d.records;$("id").value=d.id;$("role").value=d.role;dirty=false;show(d.pos);say("Draft restored.");
+ }catch{say("Invalid draft or different reference index. Your work is unchanged.");}
+};
+function cell(value){
+ if(/^\s*[=+@-]/.test(value))value="'"+value;
+ return /["\r\n\t]/.test(value)?'"'+value.replaceAll('"','""')+'"':value;
+}
+$("export").onclick=()=>{
+ if(!commit())return;
+ show(pos);
+ const rows=cases.map(([row],i)=>{
+  const [verdict,level,note,change,date]=records[i];
+  const who=verdict==="pending"?["","",""]:[$("id").value,$("role").value,date];
+  return [...row.slice(0,5),...who,verdict,level,note,change];
+ });
+ save([header,...rows].map(row=>row.map(cell).join("\t")).join("\n")+"\n","text/tab-separated-values","akshar-"+$("role").value+".tsv");
+ say("Worksheet exported. Save a draft too if you plan to continue.");
+};
+window.onbeforeunload=e=>{if(dirty||edited){e.preventDefault();e.returnValue=true;}};
+$("digest").textContent=digest;$("jump").max=total;$("bar").max=total;show(0);
+</script></html>
