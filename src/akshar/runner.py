@@ -91,7 +91,37 @@ def demo(browser, stage, config):
     return 0 if success else 1
 
 
+INVALID_CHECK = ".akshar-invalid"
+STALE_MESSAGE = "The last check failed configuration validation. Run check again."
+
+
+def invalidate_check(output: Path) -> None:
+    """Preserve prior files but revoke approval until atomic publication replaces them."""
+    output = output.absolute()
+    try:
+        if output.is_symlink() or not (output / ".akshar-run").is_file():
+            return
+        with FileLock(str(output) + ".lock.tmp", timeout=0):
+            marker = output / ".akshar-run"
+            if (
+                output.is_symlink()
+                or marker.is_symlink()
+                or not marker.is_file()
+                or not (output / "crops" / "index.json").is_file()
+            ):
+                return
+            try:
+                (output / INVALID_CHECK).touch(exist_ok=False)
+            except FileExistsError:
+                pass
+            print(STALE_MESSAGE, file=sys.stderr)
+    except (OSError, Timeout) as exc:
+        print(f"Could not invalidate prior output at {output}: {exc}", file=sys.stderr)
+
+
 def approve(base, output, stage, ids):
+    if os.path.lexists(output / INVALID_CHECK):
+        raise BaselineError(STALE_MESSAGE)
     old = read(base)
     crops = output / "crops"
     candidate = read(crops)
@@ -161,6 +191,9 @@ def run(
 ) -> int:
     baseline, output = baseline.absolute(), output.absolute()
     if action == "report":
+        if os.path.lexists(output / INVALID_CHECK):
+            print(STALE_MESSAGE, file=sys.stderr)
+            return 2
         report = output / "report.html"
         if report.is_file():
             print(report.as_uri())

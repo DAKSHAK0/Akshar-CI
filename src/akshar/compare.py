@@ -185,7 +185,14 @@ def compare(old: dict | None, new: dict, base: Path | None, crops: Path, config:
                         "Inspect mark placement and font substitutions in the crops.",
                         True,
                     )
-            if any(before.get(k) != after.get(k) for k in ("font", "fonts")):
+            # Chromium may return no painted fonts for an invisible element.
+            # The computed CSS stack is still comparable in that case.
+            painted = all(
+                item.get("visible") and not item.get("missing") for item in (before, after)
+            )
+            if before.get("font") != after.get("font") or (
+                painted and before.get("fonts") != after.get("fonts")
+            ):
                 add(
                     "font-change",
                     "Font metadata changed",

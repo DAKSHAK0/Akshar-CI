@@ -68,7 +68,15 @@ def test_checkout(tmp_path):
         "320-pay",
         "800-pay",
     }
+    for case in report["failures"]:
+        if case["id"].endswith("-delivery"):
+            codes = {d["code"] for d in case["diagnostics"]}
+            assert "visibility" in codes and "font-change" not in codes
     assert (tmp_path / "changed/report.html").is_file()
+    paths = ("--baseline", approved, "--out", "changed")
+    cli(tmp_path, "check", *paths, "--css", "missing.css", status=2)
+    cli(tmp_path, "approve", *paths, "--id", "320-pay", status=4)
+    cli(tmp_path, "approve", *paths, status=4)
     assert fingerprints(approved) == original
 
 

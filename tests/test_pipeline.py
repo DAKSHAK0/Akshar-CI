@@ -280,3 +280,65 @@ def test_demo_requires_healthy_control_and_exact_faults(pipeline, monkeypatch, v
 
     monkeypatch.setattr(runner, "capture", capture_demo)
     assert runner.run("demo", {}, base, output, "") == (0 if variant == "exact" else 1)
+
+
+@pytest.mark.parametrize("configured", [True, False])
+def test_failed_configuration_revokes_approval_until_new_check(pipeline, monkeypatch, configured):
+    from akshar.cli import main
+
+    base, output = pipeline
+    monkeypatch.chdir(base.parent)
+    config = base.parent / "settings.yml"
+    config.write_text("baseline: approved\n" + ("output: output\n" if configured else ""))
+    if not configured:
+        output = base.parent / "out/check"
+    options = ["--config", str(config)]
+    assert main(["baseline", *options]) == 0
+    before = storage.read(base)
+    assert main(["check", *options]) == 0
+    original = config.read_text()
+    config.write_text(original + "css: missing.css\n")
+    assert main(["check", *options]) == 2
+    config.write_text(original)
+    assert (output / runner.INVALID_CHECK).is_file()
+    assert main(["report", *options]) == 2
+    assert main(["approve", *options]) == 4
+    assert storage.read(base) == before
+    assert main(["check", *options]) == 0
+    assert main(["report", *options]) == 0
+    assert main(["approve", *options]) == 0
+
+
+def test_invalidation_respects_ownership_and_lock(pipeline):
+    base, output = pipeline
+    output.mkdir()
+    runner.invalidate_check(output)
+    assert not list(output.iterdir())
+    assert runner.run("baseline", {}, base, output, "") == 0
+    assert runner.run("check", {}, base, output, "") == 0
+    with FileLock(str(output) + ".lock.tmp"):
+        runner.invalidate_check(output)
+    link = output.parent / "alias"
+    link.symlink_to(output, target_is_directory=True)
+    runner.invalidate_check(link)
+    assert not (output / runner.INVALID_CHECK).exists()
+
+
+@pytest.mark.parametrize(
+    "first,second,warn",
+    [
+        (measure(), measure(visible=False, fonts=[]), False),
+        (measure(visible=False, fonts=[]), measure(), False),
+        (measure(), measure(fonts=["Other"]), True),
+        (measure(), measure(visible=False, font="Other", fonts=[]), True),
+    ],
+)
+def test_painted_font_evidence(tmp_path, first, second, warn):
+    Image.new("RGB", (5, 5), "white").save(tmp_path / "label.png")
+    result = compare(
+        {"cases": {"label": first}}, {"cases": {"label": second}}, tmp_path, tmp_path, {}
+    )
+    codes = {
+        d["code"] for row in result["failures"] + result["warnings"] for d in row["diagnostics"]
+    }
+    assert ("font-change" in codes) == warn
