@@ -61,6 +61,8 @@ Alternatively create a new branch named `publish/v1.0.0` at the reviewed main co
 
 ### Python package publication
 
-The GitHub release includes the wheel, source distribution and a separate Chromium extension ZIP. The Python publication workflow only accepts the wheel and source distribution of the latest release while its tag still matches main. It verifies both SHA-256 digests and runs Twine checks. Run it on main with **Publish** unchecked to validate. Creating a new branch named `verify-pypi/v1.1.0` at that revision also validates without publishing.
+The GitHub release includes the wheel, source distribution and a separate Chromium extension ZIP. Run the Python publication workflow from the current tip of `main`. Enter a stable tag such as `v1.1.0`, or leave the version blank for the latest release. Keep **Publish** unchecked to validate. Creating a fresh branch such as `verify-pypi/v1.1.0-check` at current main also validates the latest release without uploading to PyPI.
+
+The selected release must have been created by GitHub Actions. Its tag and release target must identify the same commit in main's history, with a successful release workflow for that revision. The job checks both SHA-256 digests and runs Twine on the published wheel and source distribution. New commits on main do not change these files. A fix merged after a release requires a new release to reach package users.
 
 For the first upload, the project owner must configure a [pending trusted publisher](https://pypi.org/manage/account/publishing/) for project `akshar-ci`, owner `DAKSHAK0`, repository `Akshar-CI`, workflow `pypi.yml`, environment `pypi`. Protect that GitHub environment with required reviewers. After owner approval, run **Verify and optionally publish Python distributions** on main and enable the Publish checkbox. No stored PyPI token is required.
