@@ -1,0 +1,53 @@
+name: Akshar CI
+description: Compare Hindi rendering with an approved baseline and upload offline reports
+inputs:
+  baseline:
+    description: Directory containing approved screenshots and index.json
+    required: true
+  config:
+    description: YAML project configuration
+    required: true
+  browser:
+    description: chromium, firefox or webkit
+    default: chromium
+  css:
+    description: Additional candidate stylesheet
+    required: false
+  artifact:
+    description: Unique artifact name for this check
+    default: akshar-review
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Compare components
+      shell: bash
+      env:
+        ENGINE: ${{ inputs.browser }}
+        APPROVED: ${{ inputs.baseline }}
+        CONFIG: ${{ inputs.config }}
+        CSS_FILE: ${{ inputs.css }}
+      run: |
+        case "$ENGINE" in
+          chromium|firefox|webkit) ;;
+          *) echo "Choose chromium, firefox or webkit" >&2; exit 2 ;;
+        esac
+        root=$(mktemp -d "$RUNNER_TEMP/akshar.XXXXXXXX")
+        echo "output=$root/review" >> "$GITHUB_OUTPUT"
+        python -m venv "$root/venv"
+        "$root/venv/bin/python" -m pip install "$GITHUB_ACTION_PATH"
+        "$root/venv/bin/python" -m playwright install --with-deps "$ENGINE"
+        args=(--config "$CONFIG" --baseline "$APPROVED" --browser "$ENGINE" --out "$root/review")
+        if [[ -n "$CSS_FILE" ]]; then
+          args+=(--css "$CSS_FILE")
+        fi
+        "$root/venv/bin/akshar" check "${args[@]}"
+      id: compare
+    - uses: actions/upload-artifact@v4
+      if: ${{ !cancelled() && steps.compare.outputs.output != '' }}
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ steps.compare.outputs.output }}/report.*
+        if-no-files-found: warn

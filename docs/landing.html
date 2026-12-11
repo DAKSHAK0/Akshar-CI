@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Akshar CI’s Hindi rendering reports. See how clipped vowel marks, missing glyphs and broken line wraps look in browser screenshots.">
+  <title>Akshar CI · Hindi rendering reports</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: #f6f7f2;
+      color: #163832;
+      font: 1rem/1.55 "DM Sans", system-ui, sans-serif;
+    }
+    main, nav, footer { max-width: 68rem; padding: 0 5%; margin: auto }
+    nav, footer, .reports {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav { padding-block: 1.5rem }
+    nav strong { font-size: 1.25rem; letter-spacing: -.04em }
+    a { color: #075c51; text-underline-offset: .2em; font-weight: 650 }
+    a:hover { text-decoration-thickness: 2px }
+    a:focus-visible { outline: 3px solid #b95728; outline-offset: 5px }
+    header {
+      border-top: 1px solid #bdcdc5;
+      padding: clamp(2rem, 6vw, 4.5rem) 0;
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1, h2, h3, p { margin: 0 }
+    h1 { font-size: clamp(2.15rem, 5.9vw, 4.2rem); letter-spacing: -.055em; line-height: 1.07 }
+    header p { max-width: 32rem; font-size: 1.1rem; margin-top: 1.3rem }
+    header span { text-align: center; font-size: clamp(3rem, 6.3vw, 5rem); color: #a64421 }
+    h2 { font-size: 1.45rem; letter-spacing: -.03em; margin-bottom: 1rem }
+    .reports { align-items: stretch }
+    article {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 19rem;
+      padding: clamp(1.3rem, 3vw, 2rem);
+      border-radius: 1rem;
+      background: #e2eee5;
+    }
+    article:first-child { background: #143d36; color: white }
+    article:first-child a { color: #bdf8d8 }
+    article p { flex: 1; margin: .6rem 0 1.5rem }
+    article h3 { font-size: 1.35rem; letter-spacing: -.02em }
+    .usage { padding: 2.5rem 0 }
+    pre { padding: 1rem 1.2rem; color: white; background: #183433; border-radius: .6rem; overflow: auto }
+    code { font: .95rem/1.7 "IBM Plex Mono", monospace; overflow-wrap: anywhere }
+    footer { padding-block: 1.5rem; border-top: 1px solid #bdcdc5 }
+    @media (max-width: 42rem) {
+      header { grid-template-columns: 1fr }
+      header span { text-align: left; font-size: 2.4rem }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Project">
+    <strong>Akshar CI</strong>
+    <a href="https://github.com/DAKSHAK0/Akshar-CI">View on GitHub</a>
+  </nav>
+  <main>
+    <header>
+      <div>
+        <h1>Check how Hindi text renders in your UI</h1>
+        <p>Akshar CI compares browser screenshots against an approved baseline. Inspect changes in a button, a form label, or a heading before they reach users.</p>
+      </div>
+      <span lang="hi">जाँचें</span>
+    </header>
+    <section aria-labelledby="current">
+      <h2 id="current">v1.0.0 demo reports</h2>
+      <div class="reports">
+        <article>
+          <h3>Five deliberate regressions</h3>
+          <p>Compare clipped marks on <span lang="hi">जाँचें</span>, a missing glyph in <span lang="hi">ऊँचाई</span>, and a heading that overflows at 320&nbsp;px. Use the overlay or heatmap to locate each change.</p>
+          <a href="v1.0.0/injected-report.html">Inspect regressions →</a>
+        </article>
+        <article>
+          <h3>Clean control</h3>
+          <p>Compare a repeat render of 25 strings in three components at 320 and 800&nbsp;px. Review the full list of 150 fixtures and the browser used for capture.</p>
+          <a href="v1.0.0/control-report.html">Explore the control →</a>
+        </article>
+      </div>
+    </section>
+    <section class="usage" aria-labelledby="usage">
+      <h2 id="usage">Run the demo locally</h2>
+      <p>From a v1.0.0 checkout with Python 3.11+ and an active virtual environment, install the CLI and Chromium.</p>
+      <pre tabindex="0" aria-label="Demo commands"><code>python -m pip install .
+python -m playwright install chromium
+akshar doctor
+akshar demo</code></pre>
+      <p>Open <code>out/check/injected/report.html</code> and <code>out/check/control/report.html</code>. For your own application, run <code>akshar init</code> and set the URL and selectors in <code>akshar.config.yml</code>.</p>
+    </section>
+  </main>
+  <footer>
+    <strong>v0.1.0 archive</strong>
+    <a href="v0.1.0/injected-report.html">Original regressions</a>
+    <a href="v0.1.0/control-report.html">Original control</a>
+  </footer>
+</body>
+</html>

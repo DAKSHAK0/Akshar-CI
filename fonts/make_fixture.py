@@ -2,7 +2,7 @@
 from pathlib import Path
 from fontTools.ttLib import TTFont
 
-root = Path(__file__).parent
+root = Path(__file__).resolve().parents[1] / "src" / "akshar" / "data"
 font = TTFont(root / "NotoSansDevanagari-Regular.ttf", recalcTimestamp=False)
 glyph = font.getBestCmap()[ord("ऊ")]
 font["glyf"][glyph] = font["glyf"][".notdef"]

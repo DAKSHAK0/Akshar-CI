@@ -1,0 +1,8 @@
+/* A hidden field label and a button with clipped upper marks at both widths. */
+label { visibility: hidden }
+button { clip-path: inset(22px 0 0) }
+
+/* A narrow checkout heading that can no longer wrap. */
+@media (max-width: 360px) {
+  h1 { white-space: nowrap; overflow: hidden }
+}

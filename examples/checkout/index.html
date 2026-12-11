@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>किताबघर · भुगतान</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      background: #f5f4ee;
+      color: #192e34;
+      font: 18px/30px "Noto Sans Devanagari", sans-serif;
+      margin: 0;
+    }
+    main { max-width: 38rem; margin: 0 auto; padding: 1rem }
+    h1 { margin: 0 0 1rem; font: inherit; font-size: 26px; line-height: 40px }
+    section { background: white; padding: 1rem; border-radius: .75rem }
+    p { margin: 0 }
+    #book { color: #4f626a; margin-bottom: 1rem }
+    label { display: block; margin-bottom: .5rem }
+    input, button {
+      background: white;
+      border: 1px solid #677e82;
+      border-radius: .4rem;
+      color: inherit;
+      display: block;
+      font: inherit;
+      padding: .625rem;
+      width: 100%;
+    }
+    button { background: #125549; color: white; border: 0 }
+    #total { margin: 1.25rem 0 .75rem; border-top: 1px solid #dce1de; padding-top: 1rem }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>कृपया अपना पता और ऑर्डर जाँचें</h1>
+    <section aria-label="ऑर्डर">
+      <p id="book">कहानी संग्रह की १ प्रति</p>
+      <label for="address">डिलीवरी का पता</label>
+      <input id="address" value="४२, शांति मार्ग, नई दिल्ली" readonly>
+      <p id="total">कुल राशि ₹३५०</p>
+      <button type="button">भुगतान करें</button>
+    </section>
+  </main>
+</body>
+</html>

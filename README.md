@@ -3,7 +3,7 @@
 [![Akshar rendering checks on main](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml/badge.svg?branch=main)](https://github.com/DAKSHAK0/Akshar-CI/actions/workflows/render.yml)
 [![Release v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue)](https://github.com/DAKSHAK0/Akshar-CI/releases/tag/v0.1.0)
 
-Catch changes in how Hindi text renders inside a button, a form label with an associated input, and a heading. Akshar CI captures each real HTML fixture in headless Chromium at 320 and 800 CSS pixels. The 25 annotated strings in [the corpus](corpus.tsv) produce 150 comparisons per candidate.
+Catch changes in how Hindi text renders inside a button, a form label with an associated input, and a heading. Akshar CI captures each real HTML fixture in headless Chromium at 320 and 800 CSS pixels. The 25 annotated strings in [the corpus](src/akshar/data/corpus.tsv) produce 150 comparisons per candidate.
 
 ## v0.1.0 release reports
 
@@ -55,4 +55,4 @@ A difference needs human review. Pixel diffs also catch intentional design chang
 - [W3C Devanagari Layout Requirements](https://www.w3.org/International/ilreq/devanagari/) provides context on script layout and line breaking. This fixture set is not a conformance suite.
 - [FontBakery](https://github.com/fonttools/fontbakery) runs QA checks on fonts. Akshar CI tests a font as rendered with component CSS.
 - [Diffenator2](https://github.com/googlefonts/diffenator2) compares fonts and their rendering. Here the comparison unit is a named UI component at a specific viewport.
-- Noto Sans Devanagari Regular is bundled under the SIL Open Font License 1.1. Google copyright and license text are in [fonts/copyright](fonts/copyright). AksharDiagnostic is an OFL derivative produced by [make_fixture.py](fonts/make_fixture.py); only its test outline, metrics and naming are changed.
+- Noto Sans Devanagari Regular is bundled under the SIL Open Font License 1.1. Google copyright and license text are in [fonts/copyright](src/akshar/data/copyright). AksharDiagnostic is an OFL derivative produced by [make_fixture.py](fonts/make_fixture.py); only its test outline, metrics and naming are changed.

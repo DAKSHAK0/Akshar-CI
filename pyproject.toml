@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "akshar-ci"
+version = "1.0.0"
+description = "Visual regression checks for Devanagari web components"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["playwright==1.62.0","Pillow==13.0.0","PyYAML==6.0.3","filelock>=3.18,<4"]
+
+[project.scripts]
+akshar = "akshar.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest","coverage","ruff","mypy","types-PyYAML","build","psutil"]
+
+[tool.setuptools.package-data]
+akshar = ["data/*","templates/*"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.mypy]
+files = ["src/akshar"]
+check_untyped_defs = true
+
+[tool.coverage.run]
+patch = ["subprocess"]
+concurrency = ["thread","greenlet"]
+source = ["akshar"]
+relative_files = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

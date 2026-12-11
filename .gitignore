@@ -2,3 +2,9 @@
 node_modules/
 out/
 __pycache__/
+*.egg-info/
+*.lock.tmp
+.coverage*
+.pytest_cache/
+dist/
+build/
