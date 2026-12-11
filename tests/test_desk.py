@@ -68,6 +68,32 @@ def test_desk(tmp_path):
         assert one["proposed_change"] == 'Fix "mark"\nnext'
         assert one["reviewer_id"] == "R07" and one["verdict"] == "revise"
         assert two["verdict"] == "pending" and not two["reviewer_id"]
+        p.select_option("#verdict", "uncertain")
+        p.fill("#observation", "Check spacing")
+        with p.expect_download() as partial:
+            p.click("#draft")
+        assert "Check that the draft downloaded" in p.inner_text("#message")
+        snapshot = json.loads(partial.value.path().read_text())
+        assert snapshot["records"][1][0] == "pending"
+        assert snapshot["inProgress"] == ["uncertain", "", "Check spacing", ""]
+        p.reload()
+        p.set_input_files("#file", partial.value.path())
+        p.wait_for_selector("text=Complete this case")
+        assert p.input_value("#verdict") == "uncertain"
+        assert p.input_value("#observation") == "Check spacing"
+        assert p.inner_text("#count").startswith("1 of 2 reviewed")
+        p.click("#export")
+        assert "Add severity" in p.inner_text("#message")
+        p.select_option("#severity", "minor")
+        p.fill("#change", "Inspect the mark")
+        with p.expect_download() as completed:
+            p.click("#export")
+        with completed.value.path().open(newline="", encoding="utf-8") as file:
+            previous, current = csv.DictReader(file, delimiter="\t")
+        assert previous == one
+        assert current["verdict"] == "uncertain"
+        assert current["observation"] == "Check spacing"
+        assert current["proposed_change"] == "Inspect the mark"
         browser.close()
     image.write_bytes(b"wrong")
     dest.unlink()

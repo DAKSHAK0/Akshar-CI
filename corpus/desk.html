@@ -48,9 +48,11 @@ let records=cases.map(()=>blank.slice()), pos=0, dirty=false, edited=false;
 const say=text=>$("message").textContent=text;
 const validID=id=>/^[a-zA-Z0-9_][a-zA-Z0-9_-]{0,31}$/.test(id);
 const concern=v=>v==="revise"||v==="uncertain";
-const validRow=r=>Array.isArray(r)&&r.length===5&&r.every(s=>typeof s==="string"&&s.length<=2000)
+const validFields=r=>Array.isArray(r)&&r.length===4&&r.every(s=>typeof s==="string"&&s.length<=2000)
  &&["pending","accept","revise","uncertain"].includes(r[0])
- &&(concern(r[0])?["minor","major","blocking"].includes(r[1])&&r[2].trim()&&r[3].trim():!r[1])
+ &&(!r[1]||(concern(r[0])&&["minor","major","blocking"].includes(r[1])));
+const validRow=r=>Array.isArray(r)&&r.length===5&&validFields(r.slice(0,4))&&typeof r[4]==="string"
+ &&(!concern(r[0])||(r[1]&&r[2].trim()&&r[3].trim()))
  &&(r[0]==="pending"?r[4]==="":/^\d{4}-\d{2}-\d{2}$/.test(r[4]));
 function guide(){
  $("guide").textContent=$("role").value==="reader"?"Check meaning, spelling, natural phrasing and line breaks.":"Check marks, conjuncts, spacing, clipping and join controls.";
@@ -117,12 +119,13 @@ function save(text,type,name){
  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
 $("draft").onclick=()=>{
- if(!commit())return;
  const id=$("id").value,role=$("role").value;
  if(id&&!validID(id)){say("Check your reviewer ID.");return;}
- show(pos);
- save(JSON.stringify({digest,id,role,pos,records}),"application/json","akshar-"+role+"-draft.json");
- dirty=false;say("Keep the downloaded draft to resume later.");
+ // Keep incomplete edits separate from validated decisions, even on a previously reviewed case.
+ const inProgress=commit()?undefined:fields.map(field=>$(field).value);
+ if(!inProgress)show(pos);
+ save(JSON.stringify({digest,id,role,pos,records,inProgress}),"application/json","akshar-"+role+"-draft.json");
+ say((inProgress?"Unfinished edits included. ":"")+"Check that the draft downloaded before closing. The browser may still warn when leaving.");
 };
 $("resume").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
@@ -133,9 +136,15 @@ $("file").onchange=async()=>{
   if(d.digest!==digest||!["reader","typographer"].includes(d.role)||typeof d.id!=="string"
     ||!Number.isInteger(d.pos)||d.pos<0||d.pos>=total||!Array.isArray(d.records)
     ||d.records.length!==total||!d.records.every(validRow)
+    ||(d.inProgress!==undefined&&!validFields(d.inProgress))
     ||(!validID(d.id)&&(d.id||d.records.some(r=>r[0]!=="pending"))))throw Error();
   if((dirty||edited)&&!confirm("Replace unsaved changes with this draft?"))return;
-  records=d.records;$("id").value=d.id;$("role").value=d.role;dirty=false;show(d.pos);say("Draft restored.");
+  records=d.records;$("id").value=d.id;$("role").value=d.role;dirty=false;show(d.pos);
+  if(d.inProgress){
+   fields.forEach((field,i)=>$(field).value=d.inProgress[i]);
+   severity();edited=true;
+   say("Draft restored. Complete this case before recording or exporting.");
+  }else say("Draft restored.");
  }catch{say("Invalid draft or different reference index. Your work is unchanged.");}
 };
 function cell(value){
