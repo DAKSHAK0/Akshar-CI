@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .config import BROWSERS, IDENTIFIER, load_config
+from .config import BROWSERS, IDENTIFIER, read_settings, validate_config
 
 DEFAULT_PATH = Path("akshar.config.yml")
 STARTER = """# Run akshar baseline, then akshar check.
@@ -96,6 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
     path = args.config
+    requested_output = getattr(args, "out", None) or Path("out/check")
     try:
         if args.action == "init":
             target = path or DEFAULT_PATH
@@ -105,7 +106,18 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if path is None and args.action != "demo" and DEFAULT_PATH.is_file():
             path = DEFAULT_PATH
-        config = load_config(path, getattr(args, "url", None))
+        raw = read_settings(path)
+        # Resolve the target before asset validation can reject a missing stylesheet.
+        configured_output = raw.get("output")
+        if (
+            not getattr(args, "out", None)
+            and path
+            and isinstance(configured_output, str)
+            and configured_output.strip()
+            and "\0" not in configured_output
+        ):
+            requested_output = path.absolute().parent / configured_output
+        config = validate_config(raw, path, getattr(args, "url", None))
         if args.browser:
             config["browser"] = args.browser
         if args.action == "doctor":
@@ -129,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
             css = Path(css_path).read_text(encoding="utf-8")
     except (OSError, ValueError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
+        if args.action == "check":
+            from .runner import invalidate_check
+
+            invalidate_check(requested_output)
         return 2
 
     from .runner import run

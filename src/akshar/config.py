@@ -105,7 +105,10 @@ def _components(items: list) -> None:
 
 def load_config(path: Path | None = None, url: str | None = None) -> dict:
     """Return a fresh configuration. A positional scan URL is relative to cwd."""
-    root = path.absolute().parent if path else Path.cwd()
+    return validate_config(read_settings(path), path, url)
+
+
+def read_settings(path: Path | None) -> dict:
     raw = {}
     if path:
         try:
@@ -114,6 +117,12 @@ def load_config(path: Path | None = None, url: str | None = None) -> dict:
             raise ValueError(f"Invalid YAML in {path}: {exc}") from exc
         if not isinstance(raw, dict):
             raise ValueError("Expected a YAML mapping")
+    return raw
+
+
+def validate_config(raw: dict, path: Path | None, url: str | None) -> dict:
+    root = path.absolute().parent if path else Path.cwd()
+    if path:
         unknown = raw.keys() - FIELDS
         if unknown:
             raise ValueError(f"Unknown configuration fields: {sorted(unknown)}")

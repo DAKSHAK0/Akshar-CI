@@ -91,7 +91,38 @@ def demo(browser, stage, config):
     return 0 if success else 1
 
 
+INVALID_CHECK = ".akshar-invalid"
+STALE_MESSAGE = "The last check failed configuration validation. Run check again."
+
+
+def managed_output(output: Path) -> bool:
+    marker = output / ".akshar-run"
+    return not output.is_symlink() and not marker.is_symlink() and marker.is_file()
+
+
+def invalidate_check(output: Path) -> None:
+    """Preserve prior files but revoke approval until atomic publication replaces them."""
+    output = output.absolute()
+    try:
+        if not managed_output(output):
+            return
+        with FileLock(str(output) + ".lock.tmp", timeout=0):
+            if not managed_output(output) or not (output / "crops" / "index.json").is_file():
+                return
+            try:
+                (output / INVALID_CHECK).touch(exist_ok=False)
+            except FileExistsError:
+                pass
+            print(STALE_MESSAGE, file=sys.stderr)
+    except (OSError, Timeout) as exc:
+        print(f"Could not invalidate prior output at {output}: {exc}", file=sys.stderr)
+
+
 def approve(base, output, stage, ids):
+    if not managed_output(output):
+        raise BaselineError("Missing or invalid Akshar output marker. Run check again.")
+    if os.path.lexists(output / INVALID_CHECK):
+        raise BaselineError(STALE_MESSAGE)
     old = read(base)
     crops = output / "crops"
     candidate = read(crops)
@@ -161,6 +192,9 @@ def run(
 ) -> int:
     baseline, output = baseline.absolute(), output.absolute()
     if action == "report":
+        if os.path.lexists(output / INVALID_CHECK):
+            print(STALE_MESSAGE, file=sys.stderr)
+            return 2
         report = output / "report.html"
         if report.is_file():
             print(report.as_uri())
@@ -191,10 +225,7 @@ def run(
             if (
                 not writing
                 and dest.exists()
-                and (
-                    not dest.is_dir()
-                    or (any(dest.iterdir()) and not (dest / ".akshar-run").is_file())
-                )
+                and (not dest.is_dir() or (any(dest.iterdir()) and not managed_output(dest)))
             ):
                 print("Select an empty directory or an Akshar output", file=sys.stderr)
                 return 2
