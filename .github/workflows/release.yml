@@ -33,8 +33,11 @@ jobs:
           VERSION="${VERSION#publish/}"
           [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           export VERSION
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+          python -m twine check --strict dist/*
+          cp LICENSE extension/LICENSE
+          (cd extension && zip ../dist/akshar-ci-extension-${VERSION#v}.zip manifest.json popup.html popup.css popup.js scan.js LICENSE README.md)
           python -m pip install dist/*.whl
           akshar --help
           python - <<'PY'

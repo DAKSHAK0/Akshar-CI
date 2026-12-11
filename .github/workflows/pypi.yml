@@ -1,0 +1,59 @@
+name: Verify and optionally publish Python distributions
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the latest verified main release to PyPI
+        type: boolean
+        default: false
+  push:
+    branches: ["verify-pypi/v*"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.event.created)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify release revision and distribution digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GH_REPO/releases/latest" > release.json
+          tag=$(jq -r .tag_name release.json)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          for suffix in py3-none-any.whl source; do
+            name="akshar_ci-${tag#v}-$suffix"
+            if [[ "$suffix" == source ]]; then name="akshar_ci-${tag#v}.tar.gz"; fi
+            digest=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest' release.json)
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            gh release download "$tag" -p "$name" -D dist
+            echo "${digest#sha256:}  dist/$name" | sha256sum -c -
+          done
+          python -m pip install twine
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-python
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: validate
+    environment: pypi
+    permissions:
+      id-token: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-python
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1

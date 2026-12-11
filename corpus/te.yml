@@ -1,0 +1,7 @@
+browser: chromium
+language: te-IN
+font: /usr/share/fonts/truetype/noto/NotoSansTelugu-Regular.ttf
+corpus: telugu.tsv
+viewports: [320, 800]
+baseline: ../out/te-ref
+output: ../out/te-check

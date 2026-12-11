@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Akshar CI</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Akshar CI</h1>
+        <p>Indic text inspector</p>
+      </div>
+      <button type="button" id="scan">Inspect page</button>
+    </header>
+    <p role="status" id="status">Check the current tab for hidden text, clipping and overflow. Results stay in this popup.</p>
+    <ul id="issues" aria-label="Elements to review"></ul>
+    <footer>Devanagari, Bengali, Gujarati, Tamil and Telugu</footer>
+  </main>
+</body>
+</html>

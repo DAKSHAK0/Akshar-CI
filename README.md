@@ -7,6 +7,14 @@ Catch changes to Hindi text in real web components. Compare an approved screensh
 
 **[Browse the live reports](https://dakshak0.github.io/Akshar-CI/)** · [Hindi checkout example](examples/checkout/) · [CI integration](docs/ci.md)
 
+## Explore v1.1
+
+- [Try the typography lab](https://dakshak0.github.io/Akshar-CI/dashboard/). Enter Hindi text, reduce the width, then disable wrapping to see when text overflows. [Open a report](https://dakshak0.github.io/Akshar-CI/dashboard/#reports) to filter a local JSON file. Both tools run in your browser.
+- [Check a phone](https://dakshak0.github.io/Akshar-CI/mobile/) and export your observations using the [device guide](mobile/README.md). Browser emulation has been tested. Physical devices still need review.
+- Inspect a page on demand with the [Chromium extension](extension/README.md). Download the extension ZIP from [GitHub Releases](https://github.com/DAKSHAK0/Akshar-CI/releases), extract it and load it unpacked.
+- [Run five language packs](docs/languages.md) or generate a review sheet. Bengali, Gujarati, Tamil and Telugu each add 96 cases. Use a matching font for each script.
+- Read the [diagnostic guide](docs/rendering.md) and [public Hindi page study](validation/). The study uses static extracts with a controlled font. It cannot confirm defects in the live sites.
+
 ## Try the demo
 
 From a fresh checkout on x86-64 Linux with Python 3.12, venv, Node.js 20+ and npm, run `sh reproduce.sh`. This convenience script uses the original npm Chromium build. Open `out/check/injected/report.html` for the deliberate regressions and `out/check/control/report.html` for the healthy repeat.
@@ -69,7 +77,9 @@ The corpus has not had native-speaker review. A reference can contain persistent
 | Clean control · all 150 fixtures matched | [Preview in browser](https://dakshak0.github.io/Akshar-CI/v0.1.0/control-report.html) · [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/control-report.json) |
 | Injected regressions · five expected changes | [Preview in browser](https://dakshak0.github.io/Akshar-CI/v0.1.0/injected-report.html) · [Download HTML](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.html) | [Download JSON](https://github.com/DAKSHAK0/Akshar-CI/releases/download/v0.1.0/injected-report.json) |
 
-## Related work and font credits
+## License and related work
+
+The project code is under the [MIT License](LICENSE). Bundled fonts retain their separate licenses.
 
 - [W3C Devanagari Layout Requirements](https://www.w3.org/International/ilreq/devanagari/) provides context on script layout and line breaking. This fixture set is not a conformance suite.
 - [FontBakery](https://github.com/fonttools/fontbakery) runs QA checks on fonts. Akshar CI tests a font as rendered with component CSS.

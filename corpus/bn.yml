@@ -1,0 +1,7 @@
+browser: chromium
+language: bn-IN
+font: /usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf
+corpus: bengali.tsv
+viewports: [320, 800]
+baseline: ../out/bn-ref
+output: ../out/bn-check

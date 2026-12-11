@@ -58,3 +58,9 @@ The image includes all three Playwright engines. Use a separate approved baselin
 Run **Publish verified release** manually from `main` and enter a new stable tag, for example `v1.0.0`. The workflow repeats the browser matrix, tests, builds the wheel and source distribution, checks the installed version and runs the Docker demo. Only the final publication job has repository write permissions. It targets the verified commit and attaches the distributions and browser reports to the GitHub release. External package registry publication requires separate owner approval.
 
 Alternatively create a new branch named `publish/v1.0.0` at the reviewed main commit for that version. Only the branch creation event starts the release. Publication checks that the target still equals the head of main and that the version matches the wheel.
+
+### Python package publication
+
+The GitHub release includes the wheel, source distribution and a separate Chromium extension ZIP. The Python publication workflow only accepts the wheel and source distribution of the latest release while its tag still matches main. It verifies both SHA-256 digests and runs Twine checks. Run it on main with **Publish** unchecked to validate. Creating a new branch named `verify-pypi/v1.1.0` at that revision also validates without publishing.
+
+For the first upload, the project owner must configure a [pending trusted publisher](https://pypi.org/manage/account/publishing/) for project `akshar-ci`, owner `DAKSHAK0`, repository `Akshar-CI`, workflow `pypi.yml`, environment `pypi`. Protect that GitHub environment with required reviewers. After owner approval, run **Verify and optionally publish Python distributions** on main and enable the Publish checkbox. No stored PyPI token is required.

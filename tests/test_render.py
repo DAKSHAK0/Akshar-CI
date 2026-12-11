@@ -127,3 +127,73 @@ def test_custom_matrix(browser, tmp_path):
     for case in cases.values():
         assert case["visible"] == (case["component"] != "button")
         assert case["text"] == case["expected"]
+
+
+def test_independent_glyph_mutations(browser, tmp_path):
+    """Mutate a new font independently of the demo's font, family and code point."""
+    from copy import deepcopy
+
+    from fontTools.ttLib import TTFont
+
+    from akshar.compare import compare
+
+    corpus = tmp_path / "cases.tsv"
+    corpus.write_text("क\tletter\nयं\tmark\nक्षि\tconjunct\nय\tcontrol")
+    config = {"corpus": str(corpus), "viewports": [320]}
+    normal = _capture(browser, tmp_path / "clean", config)
+    assert not any(row["suspect_glyph"] for row in normal.values())
+    with TTFont(DATA / "NotoSansDevanagari-Regular.ttf") as font:
+        cmap = font.getBestCmap()
+        table = font["glyf"]
+        table[cmap[ord("क")]] = deepcopy(table[".notdef"])
+        table[cmap[ord("ं")]].coordinates.translate((0, 300))
+        broken = tmp_path / "mutation.ttf"
+        font.save(broken)
+    changed = _capture(browser, tmp_path / "mutation", dict(config, font=str(broken)))
+    assert [row["text"] for row in changed.values() if row["suspect_glyph"]] == ["क"] * 3
+    for row in changed.values():
+        if row["text"] == "क":
+            assert row["notdef_matches"] == ["U+0915"]
+    result = compare(
+        {"cases": normal}, {"cases": changed}, tmp_path / "clean", tmp_path / "mutation", {}
+    )
+    shifts = [
+        item["text"]
+        for item in result["failures"] + result["warnings"]
+        if any("ink bounds" in d["message"] for d in item["diagnostics"])
+    ]
+    assert shifts == ["यं"] * 3
+    # A legacy capture without ink bounds is still a valid comparison.
+    legacy = deepcopy(normal)
+    for row in legacy.values():
+        for key in ("cluster_ink", "clusters", "loaded_family"):
+            row.pop(key)
+    assert not compare(
+        {"cases": legacy}, {"cases": normal}, tmp_path / "clean", tmp_path / "clean", {}
+    )["warnings"]
+
+
+def test_demo_outline(browser, tmp_path):
+    from akshar.render import FAULT_CSS
+
+    cases = _capture(browser, tmp_path / "demo", {"viewports": [320]}, FAULT_CSS)
+    assert {k: v["notdef_matches"] for k, v in cases.items() if v.get("notdef_matches")} == {
+        "320-label-16": ["U+090A"]
+    }
+
+
+def test_restricted_script_policy(browser, tmp_path):
+    app = tmp_path / "strict.html"
+    app.write_text(
+        """<meta charset="utf-8">
+        <meta http-equiv="Content-Security-Policy" content="script-src 'none'">
+        <p>संपर्क</p>"""
+    )
+    config = {
+        "base_url": app.as_uri(),
+        "components": [{"name": "line", "selector": "p"}],
+        "viewports": [320],
+        "font": str(DATA / "NotoSansDevanagari-Regular.ttf"),
+    }
+    item = _capture(browser, tmp_path / "strict", config)["320-line"]
+    assert item["visible"] and item["loaded_family"] == "Main"

@@ -1,0 +1,7 @@
+browser: chromium
+language: ta-IN
+font: /usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf
+corpus: tamil.tsv
+viewports: [320, 800]
+baseline: ../out/ta-ref
+output: ../out/ta-check

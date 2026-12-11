@@ -162,6 +162,29 @@ def compare(old: dict | None, new: dict, base: Path | None, crops: Path, config:
                     "Review glyph positioning, spacing and fallback.",
                     True,
                 )
+            elif (
+                before.get("text") == after.get("text")
+                and before.get("font_size") == after.get("font_size")
+                and not after.get("suspect_glyph")
+                and before.get("clusters") == after.get("clusters")
+                and before.get("cluster_ink")
+                and after.get("cluster_ink")
+            ):
+                shifts = [
+                    f"{i + 1} {cluster!r}: {a} → {b}"
+                    for i, (cluster, a, b) in enumerate(
+                        zip(after["clusters"], before["cluster_ink"], after["cluster_ink"])
+                    )
+                    if a != b
+                ]
+                if shifts:
+                    add(
+                        "position",
+                        "Grapheme ink bounds changed at equal advances",
+                        ", ".join(shifts[:5]),
+                        "Inspect mark placement and font substitutions in the crops.",
+                        True,
+                    )
             if any(before.get(k) != after.get(k) for k in ("font", "fonts")):
                 add(
                     "font-change",

@@ -4,11 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "akshar-ci"
-version = "1.0.0"
+version = "1.1.0"
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "src/akshar/data/copyright"]
 description = "Visual regression checks for Devanagari web components"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["playwright==1.62.0","Pillow==13.0.0","PyYAML==6.0.3","filelock>=3.18,<4"]
+dependencies = ["fonttools==4.69.1","playwright==1.62.0","Pillow==13.0.0","PyYAML==6.0.3","filelock>=3.18,<4"]
+
+[project.urls]
+Repository = "https://github.com/DAKSHAK0/Akshar-CI"
+Demo = "https://dakshak0.github.io/Akshar-CI/"
 
 [project.scripts]
 akshar = "akshar.cli:main"

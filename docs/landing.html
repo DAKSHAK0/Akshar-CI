@@ -75,24 +75,29 @@
       </div>
       <span lang="hi">जाँचें</span>
     </header>
+    <section class="usage" aria-labelledby="try">
+      <h2 id="try">Try your own text</h2>
+      <p><a href="dashboard/">Open the typography lab</a> to change the text, width and line height. Turn wrapping off to see what fits.</p>
+      <p><a href="dashboard/#reports">Inspect a JSON report</a> or <a href="mobile/">check text on a phone</a>. Your inputs stay on your device.</p>
+    </section>
     <section aria-labelledby="current">
-      <h2 id="current">v1.0.0 demo reports</h2>
+      <h2 id="current">v1.1.0 demo reports</h2>
       <div class="reports">
         <article>
           <h3>Five deliberate regressions</h3>
           <p>Compare clipped marks on <span lang="hi">जाँचें</span>, a missing glyph in <span lang="hi">ऊँचाई</span>, and a heading that overflows at 320&nbsp;px. Use the overlay or heatmap to locate each change.</p>
-          <a href="v1.0.0/injected-report.html">Inspect regressions →</a>
+          <a href="v1.1.0/injected-report.html">Inspect regressions →</a>
         </article>
         <article>
           <h3>Clean control</h3>
           <p>Compare a repeat render of 25 strings in three components at 320 and 800&nbsp;px. Review the full list of 150 fixtures and the browser used for capture.</p>
-          <a href="v1.0.0/control-report.html">Explore the control →</a>
+          <a href="v1.1.0/control-report.html">Explore the control →</a>
         </article>
       </div>
     </section>
     <section class="usage" aria-labelledby="usage">
       <h2 id="usage">Run the demo locally</h2>
-      <p>From a v1.0.0 checkout with Python 3.11+ and an active virtual environment, install the CLI and Chromium.</p>
+      <p>From a v1.1.0 checkout with Python 3.11+ and an active virtual environment, install the CLI and Chromium.</p>
       <pre tabindex="0" aria-label="Demo commands"><code>python -m pip install .
 python -m playwright install chromium
 akshar doctor
@@ -101,6 +106,8 @@ akshar demo</code></pre>
     </section>
   </main>
   <footer>
+    <a href="v1.0.0/injected-report.html">v1.0.0 regressions</a>
+    <a href="v1.0.0/control-report.html">v1.0.0 control</a>
     <strong>v0.1.0 archive</strong>
     <a href="v0.1.0/injected-report.html">Original regressions</a>
     <a href="v0.1.0/control-report.html">Original control</a>

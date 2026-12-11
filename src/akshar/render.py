@@ -15,6 +15,8 @@ from PIL import Image
 from playwright.sync_api import Browser, CDPSession, Page, Route
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
+from .glyphs import inspect_outlines
+
 DATA = Path(__file__).with_name("data")
 TAGS = {"button": "button", "heading": "h2", "label": "label"}
 STYLE = """
@@ -105,13 +107,14 @@ MEASURE = r"""
   const family = style.fontFamily.split(',')[0].trim().replace(/['"]/g,'');
   const faces = [...document.fonts].filter(f => f.family.replace(/['"]/g,'') === family);
   // Preserve cluster advances, including the effect of ligatures and tracking.
-  const advances = [];
+  const advances = [], clusters = [];
   if (typeof Intl.Segmenter === 'function') {
     const segments = new Intl.Segmenter(undefined, {granularity:'grapheme'});
     const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
     while (advances.length < 128 && walker.nextNode()) {
       const node = walker.currentNode;
       for (const {segment, index} of segments.segment(node.data)) {
+        clusters.push(segment);
         range.setStart(node,index);
         range.setEnd(node,index + segment.length);
         advances.push(Math.round(range.getBoundingClientRect().width * 64) / 64);
@@ -125,6 +128,12 @@ MEASURE = r"""
   canvas.width = canvas.height = 64;
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
   ctx.font = style.fontStyle + ' ' + style.fontWeight + ' 32px ' + style.fontFamily;
+  // Ink bounds can move while layout widths stay constant.
+  const cluster_ink = clusters.map(segment => {
+    const m = ctx.measureText(segment);
+    return [m.actualBoundingBoxLeft, m.actualBoundingBoxRight,
+            m.actualBoundingBoxAscent, m.actualBoundingBoxDescent].map(Math.round);
+  });
   function raster(character) {
     ctx.clearRect(0,0,64,64);
     ctx.fillText(character,8,44);
@@ -134,7 +143,7 @@ MEASURE = r"""
   const evidence = [];
   const visibleReference = missing.some(channel => channel !== 0);
   for (const ch of new Set(text.slice(0,512))) {
-    if (ch === '\uFFFD' || (family === 'Diagnostic' && ch === 'ऊ')) {
+    if (ch === '\uFFFD') {
       evidence.push(ch);
     } else if (visibleReference && !/\s|\p{M}|\p{Cf}/u.test(ch)) {
       const data = raster(ch);
@@ -143,7 +152,9 @@ MEASURE = r"""
   }
   const glyph_evidence = evidence.map(ch =>
     'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
-  return {advances,glyph_evidence,font_size:style.fontSize,lines:new Set(rects.map(r => Math.round(r.top))).size,
+  return {advances,cluster_ink,clusters,
+          loaded_family:faces.length === 1 && faces[0].status === 'loaded' ? family : '',
+          glyph_evidence,font_size:style.fontSize,lines:new Set(rects.map(r => Math.round(r.top))).size,
           overflow, vertical_overflow:vertical, clipped, visible, overlap,
           font:style.fontFamily, text, font_failed:faces.some(f => f.status === 'error'),
           suspect_glyph:glyph_evidence.length > 0,
@@ -207,7 +218,23 @@ def _style(page: Page, styles: str, config: dict) -> None:
     }""",
         [config.get("text_scale", 1), config.get("font_weight")],
     )
-    page.wait_for_function("document.fonts.status === 'loaded'")
+    # wait_for_function internally evaluates a string, blocked by some script CSPs.
+    ready = page.evaluate(
+        """async timeout => {
+          let timer;
+          try {
+            return await Promise.race([
+              document.fonts.ready.then(() => true),
+              new Promise(resolve => { timer = setTimeout(() => resolve(false), timeout); })
+            ]);
+          } finally {
+            clearTimeout(timer);
+          }
+        }""",
+        config.get("timeout", 10000),
+    )
+    if not ready:
+        raise PlaywrightTimeout("Timed out waiting for document fonts")
 
 
 def _allowed(base: str, url: str) -> bool:
@@ -367,14 +394,16 @@ def capture(browser: Browser, directory: Path, css: str, config: dict) -> None:
     font = Path(config.get("font") or DATA / "NotoSansDevanagari-Regular.ttf")
     font_data = font.read_bytes()
     rows = [] if base else _rows(corpus, not config.get("corpus"))
+    local_fonts = {"Main": font_data} if rows or config.get("font") else {}
     if base:
         styles = ""
         if config.get("font"):
             styles = _face("Main", font_data) + "body,body *{font-family:Main!important}"
     else:
+        local_fonts["Diagnostic"] = (DATA / "AksharDiagnostic.ttf").read_bytes()
         styles = (
             _face("Main", font_data)
-            + _face("Diagnostic", (DATA / "AksharDiagnostic.ttf").read_bytes())
+            + _face("Diagnostic", local_fonts["Diagnostic"])
             + "@layer akshar_defaults {"
             + STYLE
             + "}"
@@ -420,6 +449,8 @@ def capture(browser: Browser, directory: Path, css: str, config: dict) -> None:
                         )
         finally:
             page.close()
+    for family, data in local_fonts.items():
+        inspect_outlines(cases, family, data)
     metadata = {
         "browser": browser.browser_type.name,
         "chromium": browser.version,
