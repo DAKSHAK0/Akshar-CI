@@ -197,3 +197,65 @@ def test_restricted_script_policy(browser, tmp_path):
     }
     item = _capture(browser, tmp_path / "strict", config)["320-line"]
     assert item["visible"] and item["loaded_family"] == "Main"
+
+
+def test_effective_text_visibility(browser, tmp_path):
+    app = tmp_path / "paint.html"
+    app.write_text(
+        '<meta charset="utf-8">'
+        '<button id="clear" style="color:rgba(255,0,0,0)">भुगतान करें</button>'
+        '<p id="fill"><span style="-webkit-text-fill-color:transparent">नाम</span></p>'
+        '<p id="override" style="color:transparent"><span style="color:blue">पता</span></p>'
+        '<p id="opaque" style="color:rgba(255,0,0,0.5)">जाँचें</p>'
+        '<p id="modern" style="color:color(srgb 0 1 0 / 0)">नाम</p>'
+    )
+    config = {
+        "base_url": app.as_uri(),
+        "components": [
+            {"name": name, "selector": "#" + name}
+            for name in ("clear", "fill", "override", "opaque", "modern")
+        ],
+        "viewports": [320],
+    }
+    cases = _capture(browser, tmp_path / "colors", config)
+    assert {name for name, case in cases.items() if case["visible"]} == {
+        "320-override",
+        "320-opaque",
+    }
+    hidden = _capture(browser, tmp_path / "hidden", config, "html { opacity: 0 }")
+    assert not any(case["visible"] for case in hidden.values())
+
+
+def test_mixed_sizes_and_real_wrap(browser, tmp_path):
+    from akshar.compare import compare
+
+    app = tmp_path / "inline.html"
+    app.write_text(
+        '<meta charset="utf-8"><style>p{font:24px/50px Main; white-space:nowrap}</style>'
+        '<p id="price">कुल <span>₹३५०</span></p>'
+        '<p id="forced"><span>पहली<br>दूसरी</span></p>'
+        '<p id="tight" style="line-height:10px">पहली<br>दूसरी</p>'
+    )
+    config = {
+        "base_url": app.as_uri(),
+        "font": str(DATA / "NotoSansDevanagari-Regular.ttf"),
+        "components": [
+            {"name": name, "selector": "#" + name} for name in ("price", "forced", "tight")
+        ],
+        "viewports": [320],
+        "checks": {"visual": False, "overflow": False},
+    }
+    ref, changed, narrow = (tmp_path / name for name in ("ref", "changed", "narrow"))
+    original = _capture(browser, ref, config)
+    mixed = _capture(browser, changed, config, "span{font-size:14px}")
+    assert original["320-price"]["lines"] == mixed["320-price"]["lines"] == 1
+    assert original["320-forced"]["lines"] == mixed["320-forced"]["lines"] == 2
+    assert original["320-tight"]["lines"] == mixed["320-tight"]["lines"] == 2
+    result = compare({"cases": original}, {"cases": mixed}, ref, changed, config)
+    assert not result["failures"]
+    wrapped = _capture(
+        browser, narrow, config, "span{font-size:14px} #price{width:56px;white-space:normal}"
+    )
+    assert wrapped["320-price"]["lines"] == 2
+    result = compare({"cases": mixed}, {"cases": wrapped}, changed, narrow, config)
+    assert any(d["code"] == "wrapping" for d in result["failures"][0]["diagnostics"])

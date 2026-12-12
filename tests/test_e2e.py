@@ -74,6 +74,20 @@ def test_checkout(tmp_path):
             assert "visibility" in codes and "font-change" not in codes
     assert (tmp_path / "changed/report.html").is_file()
     paths = ("--baseline", approved, "--out", "changed")
+    other = "firefox" if BROWSER == "chromium" else "chromium"
+    cli(tmp_path, "approve", *paths, "--browser", other, status=4)
+    assert fingerprints(approved) == original
+    assert not (tmp_path / "approved.history").exists()
+    cli(tmp_path, "check", "--baseline", approved, "--out", "approved.history", status=2)
+    assert not (tmp_path / "approved.history").exists()
+
+    # A browser typo can stop argparse before it reaches the target directory.
+    clean = ("--baseline", approved, "--out", "clean")
+    cli(tmp_path, "check", "--browser", "chromiun", *clean, status=2)
+    cli(tmp_path, "approve", *clean, status=4)
+    cli(tmp_path, "approve", *clean, "--id", "320-pay", status=4)
+    assert (tmp_path / "clean/report.json").is_file()
+    assert not (tmp_path / "changed/.akshar-invalid").exists()
     cli(tmp_path, "check", *paths, "--css", "missing.css", status=2)
     cli(tmp_path, "approve", *paths, "--id", "320-pay", status=4)
     cli(tmp_path, "approve", *paths, status=4)

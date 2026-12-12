@@ -85,3 +85,40 @@ def test_reports(page):
     load({"total": 0, "failures": [{"id": "oops"}]})
     expect(page.locator("#message")).to_contain_text("Invalid")
     expect(page.locator("#review")).to_be_hidden()
+
+
+def test_report_integrity(page):
+    page.click("a[href='#reports']")
+    file = page.locator("#file")
+
+    def load(data):
+        file.set_input_files(
+            {
+                "name": "report.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(data).encode(),
+            }
+        )
+
+    valid = {"total": 2, "failures": [{"id": "320-pay"}], "warnings": [], "passed": ["800-pay"]}
+    for values in [
+        {"passed": ["320-pay"]},
+        {"passed": [], "warnings": [{"id": "320-pay"}]},
+        {"passed": ["800-pay", "800-pay"], "failures": []},
+        {"passed": [], "failures": [{"id": "x"}, {"id": "x"}]},
+        {"passed": [None]},
+        {"passed": [" "]},
+        {"failures": [{"id": "bad/id"}]},
+        {"passed": []},
+        {"total": 2.5},
+        {"total": -1},
+        {"total": "2"},
+        {"warnings": {}},
+        {"failures": None},
+    ]:
+        load(valid)
+        expect(page.locator("#review")).to_be_visible()
+        load({**valid, **values})
+        expect(page.locator("#message")).to_contain_text("Invalid")
+        expect(page.locator("#review")).to_be_hidden()
+        expect(page.locator("#rows details")).to_have_count(0)

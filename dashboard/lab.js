@@ -58,7 +58,6 @@ route();
 
 // Build searchable plain text once. Never follow URLs or render markup from a report.
 function finding(row, status) {
-  if (typeof row.id !== "string" || !row.id.trim()) throw Error();
   const title = status + " · " + row.id;
   const info = [row.component, row.selector, row.browser, row.feature];
   if (Number.isFinite(row.width)) info.push(row.width + " px");
@@ -103,6 +102,25 @@ byId("query").addEventListener("input", filter);
 byId("filter").addEventListener("change", filter);
 byId("more").addEventListener("click", nextPage);
 
+function validateResults(total, passed, failures, warnings) {
+  if (!Number.isSafeInteger(total) || total < 0 ||
+      !Array.isArray(failures) || !Array.isArray(warnings)) throw Error();
+  // The original v0 reports omit passing IDs and list failures only.
+  const successes = total - failures.length - warnings.length;
+  if (successes < 0 || (passed !== undefined &&
+      (!Array.isArray(passed) || passed.length !== successes))) throw Error();
+
+  const ids = new Set();
+  function register(id) {
+    if (typeof id !== "string" || !/^[A-Za-z0-9_.-]+$/.test(id) || ids.has(id)) throw Error();
+    ids.add(id);
+  }
+  for (const id of passed ?? []) register(id);
+  for (const row of failures) register(row.id);
+  for (const row of warnings) register(row.id);
+  return successes;
+}
+
 let generation = 0;
 byId("file").addEventListener("change", async event => {
   const request = ++generation;
@@ -125,11 +143,7 @@ byId("file").addEventListener("change", async event => {
       message.textContent = "Run error · " + String(error);
       return;
     }
-    const successes = total - failures.length - warnings.length;
-    if (!Number.isSafeInteger(total) || successes < 0 ||
-        (passed !== undefined && (!Array.isArray(passed) || passed.length !== successes))) {
-      throw Error();
-    }
+    const successes = validateResults(total, passed, failures, warnings);
     findings = failures.map(row => finding(row, "Failure"))
       .concat(warnings.map(row => finding(row, "Warning")));
     byId("passed").textContent = successes;

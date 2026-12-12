@@ -361,3 +361,54 @@ def test_approval_requires_original_output_marker(pipeline, linked):
     assert runner.run("approve", {}, base, output, "", ids=("320-first",)) == 4
     assert runner.run("check", {}, base, output, "") == 2
     assert storage.read(base) == before
+
+
+@pytest.mark.parametrize("ids", [(), ("320-first",)])
+def test_approval_checks_requested_browser(pipeline, ids):
+    base, output = pipeline
+    config = {"browser": "firefox"}
+    assert runner.run("baseline", config, base, output, "") == 0
+    original = storage.read(base)
+    assert runner.run("check", config, base, output, "new") == 1
+    assert runner.run("approve", {"browser": "webkit"}, base, output, "", ids=ids) == 4
+    assert storage.read(base) == original
+    assert not (base.parent / "approved.history").exists()
+    # Omit the requested browser to infer it from the two matching snapshots.
+    assert runner.run("approve", config if ids else {}, base, output, "", ids=ids) == 0
+
+
+def test_output_cannot_use_reserved_history(pipeline):
+    base, output = pipeline
+    history = base.parent / "approved.history"
+    assert runner.run("baseline", {}, base, history, "") == 2
+    assert not base.exists()
+    assert runner.run("baseline", {}, base, output, "") == 0
+    original = storage.read(base)
+    for reserved in (history, history / "nested"):
+        assert runner.run("check", {}, base, reserved, "new") == 2
+        assert runner.run("approve", {}, base, reserved, "") == 2
+    assert not history.exists()
+    assert runner.run("check", {}, base, output, "new") == 1
+    assert runner.run("approve", {}, base, output, "") == 0
+    archived = next(history.iterdir())
+    assert storage.read(archived) == original
+    # A prior version could have left an output marker beside archived snapshots.
+    (history / ".akshar-run").touch()
+    other = base.parent / "other"
+    for action in ("scan", "demo", "check"):
+        assert runner.run(action, {}, other, history, "") == 2
+    assert runner.run("baseline", {}, archived / "nested", output, "") == 2
+    assert storage.read(archived) == original
+
+
+def test_approval_refuses_legacy_output_in_history(pipeline):
+    base, output = pipeline
+    history = base.parent / "approved.history"
+    assert runner.run("baseline", {}, base, output, "") == 0
+    original = storage.read(base)
+    assert runner.run("check", {}, base, output, "new") == 1
+    history.mkdir()
+    (history / ".akshar-run").touch()
+    assert runner.run("approve", {}, base, output, "") == 2
+    assert storage.read(base) == original
+    assert list(history.iterdir()) == [history / ".akshar-run"]

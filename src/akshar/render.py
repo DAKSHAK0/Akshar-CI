@@ -57,29 +57,55 @@ MEASURE = r"""
   const text = target.matches('input,textarea')
     ? target.value || target.placeholder : target.textContent;
   const box = (fixture ? el.parentElement : el).getBoundingClientRect();
-  let visible = Boolean(text.trim() && target.getClientRects().length &&
-      style.visibility === 'visible' && parseFloat(style.fontSize) > 0 &&
-      style.color !== 'rgba(0, 0, 0, 0)');
-  if (visible && !target.matches('input,textarea') && target.children.length) {
-    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-    visible = false;
+  // CSS can retain the RGB components at zero alpha. Modern colors use a slash.
+  const transparent = /^(?:rgba|hsla)\([^)]*,\s*0(?:\.0+)?%?\s*\)$|\/\s*0(?:\.0+)?%?\s*\)$/i;
+  function painted(node) {
+    const ink = getComputedStyle(node);
+    if (ink.visibility !== 'visible' || parseFloat(ink.fontSize) === 0 ||
+        transparent.test(ink.webkitTextFillColor || ink.color)) return false;
+    // A descendant can override inherited text color but not ancestor opacity.
+    for (let n = node; n; n = n.parentElement) {
+      const css = getComputedStyle(n);
+      if (css.display === 'none' || css.opacity === '0' || css.contentVisibility === 'hidden')
+        return false;
+    }
+    return true;
+  }
+  // Use text fragments only. A range over the whole component also includes
+  // element boxes, which can span several lines or duplicate child rectangles.
+  const fragments = [];
+  const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+  let visible = false;
+  if (target.matches('input,textarea')) {
+    visible = Boolean(text.trim() && target.getClientRects().length && painted(target));
+  } else {
     while (walker.nextNode()) {
       const leaf = walker.currentNode;
       if (!leaf.data.trim()) continue;
-      let painted = true;
-      for (let n = leaf.parentElement; n && n !== target; n = n.parentElement) {
-        const s = getComputedStyle(n);
-        if (s.display === 'none' || s.visibility !== 'visible' || s.opacity === '0' ||
-            parseFloat(s.fontSize) === 0 || s.color === 'rgba(0, 0, 0, 0)') painted = false;
-      }
-      if (painted) { visible = true; break; }
+      range.selectNodeContents(leaf);
+      const runs = [...range.getClientRects()].filter(r => r.width && r.height);
+      if (runs.length && !visible) visible = painted(leaf.parentElement);
+      fragments.push(...runs);
     }
+  }
+  // Mixed inline sizes on a shared baseline can have different rectangle tops.
+  // Anchor each row to its first fragment to avoid chaining adjacent lines.
+  let lines = 0, anchor;
+  for (const r of fragments.sort((a, b) => a.top - b.top)) {
+    if (anchor) {
+      const overlap = Math.min(anchor.bottom, r.bottom) - r.top;
+      // Equal-size lines can overlap when the line height is unusually tight.
+      if (Math.round(anchor.top) === Math.round(r.top) ||
+          (Math.abs(anchor.height - r.height) >= 1 &&
+           overlap >= Math.min(anchor.height, r.height) / 2)) continue;
+    }
+    lines++;
+    anchor = r;
   }
   let clipped = false, overflow = false, vertical = false;
   for (let node = target; node && node !== document.documentElement; node = node.parentElement) {
     const css = getComputedStyle(node);
     const rect = node.getBoundingClientRect();
-    if (css.opacity === '0' || css.contentVisibility === 'hidden') visible = false;
     if ((node === el || node === target) && css.display !== 'inline') {
       // Inline elements can have zero client dimensions despite visible text.
 
@@ -110,7 +136,7 @@ MEASURE = r"""
   const advances = [], clusters = [];
   if (typeof Intl.Segmenter === 'function') {
     const segments = new Intl.Segmenter(undefined, {granularity:'grapheme'});
-    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    walker.currentNode = target;
     while (advances.length < 128 && walker.nextNode()) {
       const node = walker.currentNode;
       for (const {segment, index} of segments.segment(node.data)) {
@@ -154,7 +180,7 @@ MEASURE = r"""
     'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
   return {advances,cluster_ink,clusters,
           loaded_family:faces.length === 1 && faces[0].status === 'loaded' ? family : '',
-          glyph_evidence,font_size:style.fontSize,lines:new Set(rects.map(r => Math.round(r.top))).size,
+          glyph_evidence,font_size:style.fontSize,lines,
           overflow, vertical_overflow:vertical, clipped, visible, overlap,
           font:style.fontFamily, text, font_failed:faces.some(f => f.status === 'error'),
           suspect_glyph:glyph_evidence.length > 0,
