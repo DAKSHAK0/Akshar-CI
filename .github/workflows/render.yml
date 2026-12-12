@@ -80,6 +80,11 @@ jobs:
           name: akshar-render-reports-${{ matrix.browser }}
           path: out/check/*/report.*
           if-no-files-found: error
+      - name: Run browser regression tests
+        if: matrix.browser != 'chromium'
+        env:
+          AKSHAR_TEST_BROWSER: ${{ matrix.browser }}
+        run: python -m pytest -q tests/test_render.py tests/test_e2e.py
       - name: Run automated tests with coverage
         if: matrix.browser == 'chromium'
         run: |

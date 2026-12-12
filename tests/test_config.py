@@ -120,3 +120,58 @@ def test_doctor(runner, monkeypatch):
     runner.launch.return_value.close.assert_called_once()
     runner.launch.side_effect = OSError("missing executable")
     assert main(["doctor"]) == 3
+
+
+@pytest.mark.parametrize(
+    "argv, target",
+    [
+        (["check", "--browser", "chromiun"], "out/check"),
+        (["check", "--browser=bad", "--out", "result"], "result"),
+        (["check", "--out=old", "--css"], "old"),
+        (["check", "--browser", "oops", "--ou", "prior"], "prior"),
+        (["check", "--unknown", "--out=new"], "new"),
+        (["--config", "app/config.yml", "check", "--browser", "bad"], "app/result"),
+        (["check", "--browser", "bad", "--config=app/config.yml"], "app/result"),
+        (["check", "--config", "app/config.yml", "--out", "override", "--bad"], "override"),
+        (["check", "--config", "missing.yml", "--browser", "bad", "--out=review"], "review"),
+    ],
+)
+def test_parse_error_resolves_check_target(runner, tmp_path, argv, target):
+    (tmp_path / "app").mkdir()
+    (tmp_path / "app/config.yml").write_text("output: result\n")
+    with pytest.raises(SystemExit) as error:
+        main(argv)
+    assert error.value.code == 2
+    runner.invalidate_check.assert_called_once()
+    assert runner.invalidate_check.call_args.args[0].absolute() == tmp_path / target
+    runner.run.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "argv,code",
+    [
+        (["check", "--help"], 0),
+        (["approve", "--out", "check", "--browser", "typo"], 2),
+        (["scan", "check", "--bad"], 2),
+        (["--config", "check", "baseline", "--bad"], 2),
+    ],
+)
+def test_parser_does_not_revoke_unrelated_output(runner, argv, code):
+    with pytest.raises(SystemExit) as error:
+        main(argv)
+    assert error.value.code == code
+    runner.invalidate_check.assert_not_called()
+
+
+def test_approval_browser_precedence(runner, tmp_path):
+    assert main(["approve"]) == 1
+    assert "browser" not in runner.run.call_args.args[1]
+    config = tmp_path / "akshar.config.yml"
+    config.write_text("browser: webkit\noutput: results\n")
+    assert main(["approve"]) == 1
+    assert runner.run.call_args.args[1]["browser"] == "webkit"
+    assert main(["approve", "--browser", "firefox"]) == 1
+    assert runner.run.call_args.args[1]["browser"] == "firefox"
+    with pytest.raises(SystemExit):
+        main(["check", "--browser", "bad"])
+    runner.invalidate_check.assert_called_once_with(tmp_path / "results")

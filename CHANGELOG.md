@@ -1,5 +1,12 @@
 # Changes
 
+## Unreleased
+
+- Protect archived references, reject approvals for a different browser and block stale approvals after command-line errors.
+- Detect transparent text fills and root opacity in the scanner and Chromium extension.
+- Avoid reporting a second line when inline text changes size on the same line.
+- Reject conflicting or repeated fixture IDs in the report explorer.
+
 ## v1.1.0
 
 - Explore text and filter JSON results in a browser, inspect a tab with the Chromium extension and record mobile observations locally.

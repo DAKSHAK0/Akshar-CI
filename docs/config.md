@@ -24,6 +24,14 @@ checks:
 
 Run `akshar doctor` to check configuration and browser startup. Start your application, run `akshar baseline` on the approved version, then `akshar check` against the updated build. Use separate reference directories for each browser. Test a proposed stylesheet with `akshar check --css candidate.css`. To apply reference styles during capture, use `akshar baseline --css approved.css`.
 
+## Reviewing a check
+
+For a reference in `out/baseline`, Akshar archives prior versions under `out/baseline.history`. Choose a separate output directory such as `out/review`. Using the history directory or one of its children as output exits with code 2.
+
+When you run `akshar approve`, the browser flag takes priority over YAML. If both are absent, Akshar uses the browser stored with the captures. A mismatch exits with code 4 and leaves the reference unchanged.
+
+After a command-line or configuration error, rerun `akshar check` before approval. Akshar marks a previous candidate stale when it can identify the output directory. If the YAML file cannot be read, only an explicit `--out` or the default `out/check` can be identified.
+
 ## Settings
 
 | Field | Meaning |

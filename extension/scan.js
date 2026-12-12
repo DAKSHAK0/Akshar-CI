@@ -35,8 +35,10 @@
 
   function inspect(element) {
     const style = getComputedStyle(element);
-    if (style.visibility !== "visible" || parseFloat(style.fontSize) === 0 ||
-        style.color === "rgba(0, 0, 0, 0)") {
+    // The inherited fill overrides color. Computed paints can use comma or slash alpha.
+    const paint = style.webkitTextFillColor || style.color;
+    const transparent = /^(?:rgba|hsla)\([^)]*,\s*0(?:\.0+)?%?\s*\)$|\/\s*0(?:\.0+)?%?\s*\)$/i.test(paint);
+    if (style.visibility !== "visible" || parseFloat(style.fontSize) === 0 || transparent) {
       return { reasons: ["Hidden text"], detail: "Check visibility, font size and text color." };
     }
     const reasons = new Set();
@@ -46,11 +48,12 @@
       if (node.nodeType !== Node.TEXT_NODE || !supported.test(node.data)) continue;
       range.selectNodeContents(node);
       const text = range.getBoundingClientRect();
-      for (let box = element; box && box !== document.documentElement; box = box.parentElement) {
+      for (let box = element; box; box = box.parentElement) {
         const css = getComputedStyle(box);
         if (css.display === "none" || css.opacity === "0" || css.contentVisibility === "hidden") {
           return { reasons: ["Hidden text"], detail: "The element or a parent suppresses rendering." };
         }
+        if (box === document.documentElement) break;
         if (css.clipPath !== "none") {
           reasons.add("Possible clipping");
           details.add("A clip path is active.");

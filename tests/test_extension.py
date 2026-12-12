@@ -121,3 +121,25 @@ def test_popup_click_rescan_and_denial(page):
     page.wait_for_selector('#status[data-state="error"]')
     assert page.locator("li").count() == 0
     assert page.locator("#scan").is_enabled()
+
+
+@pytest.mark.parametrize(
+    "style,child,hidden",
+    [
+        ("color: rgba(255,0,0,0)", "", True),
+        ("color: color(display-p3 1 0 0 / 0)", "", True),
+        ("-webkit-text-fill-color: transparent", "", True),
+        ("color: transparent", "color: blue", False),
+        ("color: transparent", "-webkit-text-fill-color: blue", False),
+        ("color: rgba(0,0,0,.5)", "", False),
+        ("opacity: 0", "color: blue", True),
+        ("content-visibility: hidden", "color: blue", True),
+    ],
+)
+def test_effective_text_visibility(page, style, child, hidden):
+    page.set_content(f'<html style="{style}"><body><p style="{child}">नमस्ते</p></body></html>')
+    result = page.evaluate(SCAN)
+    assert result["checked"] == 1
+    assert result["flagged"] == int(hidden)
+    if hidden:
+        assert result["findings"][0]["reasons"] == ["Hidden text"]

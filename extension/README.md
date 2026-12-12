@@ -11,7 +11,7 @@ Inspect a page at its current width. This is a manual triage tool for Devanagari
 
 ## What to review
 
-- Hidden text can indicate a suppressed label or an intentionally inactive panel.
+- Hidden text can indicate a suppressed label or an intentionally inactive panel. The inspector checks the effective text fill, including inherited transparency, and ancestor styles that suppress rendering. Text drawn with a background image, stroke or shadow can still be visible through a transparent fill.
 - Horizontal or vertical overflow means a text range extends more than one CSS pixel outside its element or a clipping ancestor. A clip path alone raises a possible clipping warning.
 - A replacement character (U+FFFD) in a matching text node suggests checking the source encoding.
 

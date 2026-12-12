@@ -54,9 +54,9 @@ For your own app run `akshar init`, then edit the URL, routes and CSS selectors 
 | `akshar report` | Print the latest comparison report URL |
 | `akshar approve --id 320-pay` | Accept one reviewed fixture from the latest check |
 
-If a check fails configuration validation (for example, a missing CSS file), Akshar marks the previous candidate in the resolved output directory as stale. The files remain available for troubleshooting. Both `akshar report` and `akshar approve` refuse that result. Fix the configuration and rerun `akshar check` with the same output directory before reviewing again. Use an explicit `--out` when the configuration file itself may be unreadable.
+If a check fails argument or configuration validation (for example, a misspelled browser or a missing CSS file), Akshar marks the previous candidate in the resolved output directory as stale. The files remain available for troubleshooting. Both `akshar report` and `akshar approve` refuse that result. Fix the configuration and rerun `akshar check` with the same output directory before reviewing again. Use an explicit `--out` when the configuration file itself may be unreadable.
 
-Approval without IDs accepts the whole comparison. The previous revision moves to a sibling `.history` directory. Keep approved snapshots under review and back them up. Use new paths for each environment. Recreate v0.1 references after reviewing the same source revision because v1 verifies snapshot manifests and PNG checksums.
+Approval without IDs accepts the whole comparison. The selected browser must match the captures. Omit it from both the command and the configuration to use the recorded browser. Approval moves the previous revision to a sibling directory such as `out/approved.history`. Reserve that directory and its contents for backups. Keep approved snapshots under review and back them up. Use new paths for each environment. Recreate v0.1 references after reviewing the same source revision because v1 verifies snapshot manifests and PNG checksums.
 
 Exit codes are 0 for success, 1 for detected regressions, 2 for invalid arguments or configuration, 3 for execution errors and 4 for invalid or incompatible snapshots. The demo treats its five deliberate failures as an expected test result.
 

@@ -118,7 +118,7 @@ def invalidate_check(output: Path) -> None:
         print(f"Could not invalidate prior output at {output}: {exc}", file=sys.stderr)
 
 
-def approve(base, output, stage, ids):
+def approve(base, output, stage, ids, browser=None):
     if not managed_output(output):
         raise BaselineError("Missing or invalid Akshar output marker. Run check again.")
     if os.path.lexists(output / INVALID_CHECK):
@@ -127,6 +127,10 @@ def approve(base, output, stage, ids):
     crops = output / "crops"
     candidate = read(crops)
     compatible(old, candidate)
+    if browser is not None and browser != candidate.get("browser"):
+        raise BaselineError(
+            f"Requested {browser} approval for a {candidate.get('browser')} capture"
+        )
     report = json.loads((output / "report.json").read_text())
     if (
         report.get("baseline_revision") != old["revision"]
@@ -157,7 +161,7 @@ def approve(base, output, stage, ids):
 
 def execute(action, config, base, output, stage, css, inject, ids):
     if action == "approve":
-        approve(base, output, stage, ids)
+        approve(base, output, stage, ids, config.get("browser"))
         return 0
     reference = read(base) if action == "check" else None
     with sync_playwright() as pw:
@@ -181,6 +185,17 @@ def execute(action, config, base, output, stage, css, inject, ids):
     return int(bool(result["failures"]))
 
 
+def inside_history(path: Path) -> bool:
+    """Recognize another baseline's history even for scan and demo without --baseline."""
+    for directory in (path, *path.parents):
+        if (
+            directory.suffix == ".history"
+            and (directory.with_suffix("") / "index.sha256").is_file()
+        ):
+            return True
+    return False
+
+
 def run(
     action: str,
     config: dict,
@@ -202,14 +217,23 @@ def run(
         print("No report found", file=sys.stderr)
         return 2
     writing = action in ("baseline", "approve")
-    dest = baseline if writing else output
-    if (
-        baseline.is_symlink()
-        or output.is_symlink()
-        or baseline.resolve().is_relative_to(output.resolve())
-        or output.resolve().is_relative_to(baseline.resolve())
-    ):
+    if baseline.is_symlink() or output.is_symlink():
         print("Select separate baseline and output directories", file=sys.stderr)
+        return 2
+    baseline, output = baseline.resolve(), output.resolve()
+    dest = baseline if writing else output
+    history = baseline.parent / (baseline.name + ".history")
+    if (
+        baseline.is_relative_to(output)
+        or output.is_relative_to(baseline)
+        or output.is_relative_to(history)
+        or inside_history(output)
+        or (
+            writing
+            and (inside_history(baseline) or history.is_symlink() or managed_output(history))
+        )
+    ):
+        print("Select separate baseline, history and output directories", file=sys.stderr)
         return 2
     try:
         with ExitStack() as stack:
@@ -257,11 +281,7 @@ def run(
                     )
                 if not writing:
                     (stage / ".akshar-run").touch()
-                archive = (
-                    dest.parent / (dest.name + ".history") / uuid4().hex
-                    if writing
-                    else Path(tmp) / "previous"
-                )
+                archive = history / uuid4().hex if writing else Path(tmp) / "previous"
                 publish(stage, dest, archive)
                 return code
     except (Timeout, OSError, BaselineError) as exc:

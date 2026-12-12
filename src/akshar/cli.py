@@ -92,11 +92,49 @@ def _doctor(config: dict) -> int:
     return 0
 
 
+def _invalidate_failed_check(args: argparse.Namespace, raw: dict | None = None) -> None:
+    """Revoke only the check target, using CLI, YAML and default precedence."""
+    if args.action != "check":
+        return
+    from .runner import invalidate_check
+
+    if args.out is not None:
+        invalidate_check(args.out)
+        return
+    path = args.config or DEFAULT_PATH
+    if raw is None:
+        try:
+            raw = read_settings(path) if path.is_file() else {}
+        except (OSError, ValueError):
+            raw = {}
+    configured = raw.get("output")
+    if isinstance(configured, str) and configured.strip() and "\0" not in configured:
+        invalidate_check(path.absolute().parent / configured)
+    else:
+        invalidate_check(Path("out/check"))
+
+
+def _recover_check_target(argv: list[str] | None) -> None:
+    # argparse may reject --browser before it reaches --out. Parse only the
+    # routing arguments, preserving the original error and exit status.
+    route = argparse.ArgumentParser(add_help=False, exit_on_error=False)
+    route.add_argument("action", nargs="?")
+    route.add_argument("--config", type=Path, nargs="?")
+    route.add_argument("--out", type=Path, nargs="?")
+    args, _ = route.parse_known_args(argv)
+    _invalidate_failed_check(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
-    args = parser.parse_args(argv)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        if exc.code == 2:
+            _recover_check_target(argv)
+        raise
     path = args.config
-    requested_output = getattr(args, "out", None) or Path("out/check")
+    raw: dict | None = None
     try:
         if args.action == "init":
             target = path or DEFAULT_PATH
@@ -107,19 +145,12 @@ def main(argv: list[str] | None = None) -> int:
         if path is None and args.action != "demo" and DEFAULT_PATH.is_file():
             path = DEFAULT_PATH
         raw = read_settings(path)
-        # Resolve the target before asset validation can reject a missing stylesheet.
-        configured_output = raw.get("output")
-        if (
-            not getattr(args, "out", None)
-            and path
-            and isinstance(configured_output, str)
-            and configured_output.strip()
-            and "\0" not in configured_output
-        ):
-            requested_output = path.absolute().parent / configured_output
         config = validate_config(raw, path, getattr(args, "url", None))
         if args.browser:
             config["browser"] = args.browser
+        elif args.action == "approve" and "browser" not in raw:
+            # An implicit capture default must not override the stored browser.
+            config.pop("browser")
         if args.action == "doctor":
             return _doctor(config)
         if (args.action == "demo" or getattr(args, "inject", False)) and (
@@ -141,10 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             css = Path(css_path).read_text(encoding="utf-8")
     except (OSError, ValueError) as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
-        if args.action == "check":
-            from .runner import invalidate_check
-
-            invalidate_check(requested_output)
+        _invalidate_failed_check(args, raw)
         return 2
 
     from .runner import run
